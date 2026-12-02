@@ -1,0 +1,87 @@
+import React, { useEffect, useState } from 'react';
+import api from '../../api/axios';
+import LoadingSpinner from '../../components/LoadingSpinner';
+import { toast } from '../../components/Alert';
+
+const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+/**
+ * Student Timetable — weekly timetable for enrolled courses.
+ */
+export default function StudentTimetable() {
+  const [entries, setEntries] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchTimetable = async () => {
+      try {
+        const { data } = await api.get('/timetable');
+        setEntries(data.data || []);
+      } catch {
+        toast('Failed to load timetable.', 'danger');
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchTimetable();
+  }, []);
+
+  if (loading) return <LoadingSpinner message="Loading timetable..." />;
+
+  const byDay = DAYS.reduce((acc, d) => {
+    acc[d] = entries
+      .filter((e) => e.day === d)
+      .sort((a, b) => a.startTime.localeCompare(b.startTime));
+    return acc;
+  }, {});
+
+  return (
+    <div className="page-container">
+      <div className="page-header">
+        <div>
+          <h1 className="page-title">📅 Weekly Timetable</h1>
+          <p className="page-subtitle">Your scheduled classes for enrolled courses</p>
+        </div>
+      </div>
+
+      {entries.length === 0 ? (
+        <div className="card">
+          <div className="empty-state">
+            <div className="empty-state-icon">📅</div>
+            <h3>No classes scheduled</h3>
+            <p>Your timetable will appear here once courses are scheduled.</p>
+          </div>
+        </div>
+      ) : (
+        <div className="grid-3">
+          {DAYS.map((day) => (
+            <div className="card" key={day}>
+              <div className="card-header">
+                <h3 className="card-title">{day}</h3>
+                <span className="badge badge-secondary">{byDay[day].length}</span>
+              </div>
+              {byDay[day].length === 0 ? (
+                <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>No classes</p>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                  {byDay[day].map((slot) => (
+                    <div key={slot._id} className="timetable-entry" style={{ padding: '0.75rem' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <strong>{slot.course?.code}</strong>
+                        <span style={{ fontSize: '0.75rem' }}>{slot.startTime} - {slot.endTime}</span>
+                      </div>
+                      <div style={{ fontSize: '0.85rem', marginTop: '0.2rem' }}>{slot.course?.name}</div>
+                      <div style={{ fontSize: '0.75rem', opacity: 0.9, marginTop: '0.3rem' }}>
+                        🏫 Room {slot.classroom?.roomNumber} · 🎓 {slot.teacher?.name}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

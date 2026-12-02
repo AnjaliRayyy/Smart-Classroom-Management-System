@@ -1,0 +1,5 @@
+roomNumber,capacity,description,createdAt,updatedAt
+CS-101,60,Main Computer Science Lecture Hall,2026-11-28T10:00:00.000Z,2026-11-28T10:00:00.000Z
+CS-102,45,Smart Classroom with Projector,2026-11-28T10:05:00.000Z,2026-11-28T10:05:00.000Z
+LAB-201,30,Software Engineering Lab,2026-11-28T10:10:00.000Z,2026-11-28T10:10:00.000Z
+AUD-01,120,Seminar Auditorium,2026-11-28T10:15:00.000Z,2026-11-28T10:15:00.000Z

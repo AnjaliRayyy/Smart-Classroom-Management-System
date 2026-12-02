@@ -1,0 +1,10 @@
+name,email,password,role,isApproved,createdAt,updatedAt
+System Admin,admin@scms.edu,$2a$10$7WEeID96No0sBS2NCUdkg.YI4Zcxnh1LlvNADeSiBErAAvv.Vuq.6,admin,true,2026-11-28T10:00:00.000Z,2026-11-28T10:00:00.000Z
+Dr. Rajesh Sharma,rajesh.sharma@scms.edu,$2a$10$7WEeID96No0sBS2NCUdkg.YI4Zcxnh1LlvNADeSiBErAAvv.Vuq.6,teacher,true,2026-11-28T10:05:00.000Z,2026-11-28T10:05:00.000Z
+Prof. Priya Sen,priya.sen@scms.edu,$2a$10$7WEeID96No0sBS2NCUdkg.YI4Zcxnh1LlvNADeSiBErAAvv.Vuq.6,teacher,true,2026-11-28T10:10:00.000Z,2026-11-28T10:10:00.000Z
+Prof. Amitava Das,amitava.das@scms.edu,$2a$10$7WEeID96No0sBS2NCUdkg.YI4Zcxnh1LlvNADeSiBErAAvv.Vuq.6,teacher,false,2026-11-28T10:15:00.000Z,2026-11-28T10:15:00.000Z
+Aarav Mukherjee,aarav.mukherjee@scms.edu,$2a$10$7WEeID96No0sBS2NCUdkg.YI4Zcxnh1LlvNADeSiBErAAvv.Vuq.6,student,true,2026-11-28T10:20:00.000Z,2026-11-28T10:20:00.000Z
+Sneha Chatterjee,sneha.chatterjee@scms.edu,$2a$10$7WEeID96No0sBS2NCUdkg.YI4Zcxnh1LlvNADeSiBErAAvv.Vuq.6,student,true,2026-11-28T10:25:00.000Z,2026-11-28T10:25:00.000Z
+Rohan Banerjee,rohan.banerjee@scms.edu,$2a$10$7WEeID96No0sBS2NCUdkg.YI4Zcxnh1LlvNADeSiBErAAvv.Vuq.6,student,true,2026-11-28T10:30:00.000Z,2026-11-28T10:30:00.000Z
+Ishita Roy,ishita.roy@scms.edu,$2a$10$7WEeID96No0sBS2NCUdkg.YI4Zcxnh1LlvNADeSiBErAAvv.Vuq.6,student,true,2026-11-28T10:35:00.000Z,2026-11-28T10:35:00.000Z
+Vikram Bose,vikram.bose@scms.edu,$2a$10$7WEeID96No0sBS2NCUdkg.YI4Zcxnh1LlvNADeSiBErAAvv.Vuq.6,student,true,2026-11-28T10:40:00.000Z,2026-11-28T10:40:00.000Z
