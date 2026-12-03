@@ -1,4 +1,5 @@
 /* ===== CSS Custom Properties / Themes ===== */
+:root,
 :root[data-theme='light'] {
   --bg: #f5f7fa;
   --card-bg: #ffffff;

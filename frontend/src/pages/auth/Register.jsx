@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { useTheme } from '../../context/ThemeContext';
 import Alert from '../../components/Alert';
 import LoadingSpinner from '../../components/LoadingSpinner';
 
@@ -9,6 +10,7 @@ import LoadingSpinner from '../../components/LoadingSpinner';
  */
 export default function Register() {
   const { register } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
   const [form, setForm] = useState({ name: '', email: '', password: '', confirmPassword: '', role: 'student' });
@@ -59,7 +61,16 @@ export default function Register() {
 
   return (
     <div className="auth-wrapper">
-      <div className="auth-card">
+      <div className="auth-card" style={{ position: 'relative' }}>
+        <button
+          type="button"
+          className="navbar-toggle-btn"
+          onClick={toggleTheme}
+          title="Toggle light/dark mode"
+          style={{ position: 'absolute', top: '1rem', right: '1rem' }}
+        >
+          {theme === 'light' ? '🌙 Dark' : '☀️ Light'}
+        </button>
         <div className="auth-logo">
           <div style={{ fontSize: '3rem' }}>🎓</div>
           <h1>SCMS</h1>
