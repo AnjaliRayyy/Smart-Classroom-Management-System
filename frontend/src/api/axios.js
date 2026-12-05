@@ -2,7 +2,8 @@ import axios from 'axios';
 
 /** Axios instance with base URL and auto-attach JWT */
 const api = axios.create({
-  baseURL: '/api',
+  baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
+  withCredentials: true,
 });
 
 // Request interceptor: attach Authorization header
