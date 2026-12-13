@@ -73,6 +73,7 @@ const getCourseAttendance = async (req, res, next) => {
 
     const sessions = await Attendance.find({ course: courseId })
       .populate('timetableSlot', 'day startTime endTime')
+      .populate('records.student', 'name email rollNumber')
       .sort({ sessionDate: -1 });
 
     const totalSessions = sessions.length;

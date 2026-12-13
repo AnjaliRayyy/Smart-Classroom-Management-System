@@ -67,11 +67,14 @@ export default function AttendanceView() {
     const dateStr = new Date(session.sessionDate || session.date).toLocaleDateString();
     (session.records || []).forEach((rec) => {
       const studentName = rec.student?.name || 'Unknown';
+      const studentRoll = rec.student?.rollNumber || '';
       const studentEmail = rec.student?.email || '';
+      const q = studentFilter.trim().toLowerCase();
       if (
-        studentFilter &&
-        !studentName.toLowerCase().includes(studentFilter.toLowerCase()) &&
-        !studentEmail.toLowerCase().includes(studentFilter.toLowerCase())
+        q &&
+        !studentName.toLowerCase().includes(q) &&
+        !studentRoll.toLowerCase().includes(q) &&
+        !studentEmail.toLowerCase().includes(q)
       ) {
         return;
       }
@@ -79,6 +82,7 @@ export default function AttendanceView() {
         id: `${session._id}-${rec.student?._id || rec.student}`,
         date: dateStr,
         studentName,
+        studentRoll,
         studentEmail,
         status: rec.status,
       });
@@ -119,7 +123,7 @@ export default function AttendanceView() {
             <Search size={16} />
             <input
               type="text"
-              placeholder="Filter by student name..."
+              placeholder="Filter by name, roll number, or email..."
               value={studentFilter}
               onChange={(e) => setStudentFilter(e.target.value)}
             />
@@ -148,6 +152,7 @@ export default function AttendanceView() {
               <thead>
                 <tr>
                   <th>Date</th>
+                  <th>Roll Number</th>
                   <th>Student</th>
                   <th>Email</th>
                   <th>Status</th>
@@ -157,8 +162,9 @@ export default function AttendanceView() {
                 {rows.map((r) => (
                   <tr key={r.id}>
                     <td>{r.date}</td>
+                    <td>{r.studentRoll || '—'}</td>
                     <td><strong>{r.studentName}</strong></td>
-                    <td>{r.studentEmail}</td>
+                    <td>{r.studentEmail || '—'}</td>
                     <td>
                       <span className={`badge ${r.status === 'Present' ? 'badge-success' : 'badge-danger'}`}>
                         {r.status}

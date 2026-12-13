@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Trophy } from 'lucide-react';
+import { Trophy, Search } from 'lucide-react';
 import api from '../../api/axios';
 import { useAuth } from '../../context/AuthContext';
 import LoadingSpinner from '../../components/LoadingSpinner';
@@ -17,6 +17,8 @@ export default function ExamResults() {
   const [maxMarks, setMaxMarks] = useState(100);
   const [marksMap, setMarksMap] = useState({}); // { studentId: number|string }
   const [editingId, setEditingId] = useState(null);
+  const [courseFilter, setCourseFilter] = useState('');
+  const [examFilter, setExamFilter] = useState('');
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -263,30 +265,72 @@ export default function ExamResults() {
       </div>
 
       {/* Existing Results */}
-      <div className="card">
-        <div className="card-header">
-          <h2 className="card-title">Exam Results List ({results.length})</h2>
-        </div>
-        {results.length === 0 ? (
-          <div className="empty-state">
-            <div className="empty-state-icon"><Trophy size={36} /></div>
-            <h3>No results recorded yet</h3>
-          </div>
-        ) : (
-          <div className="table-wrapper">
-            <table className="table">
-              <thead>
-                <tr>
-                  <th>Course</th>
-                  <th>Exam</th>
-                  <th>Max Marks</th>
-                  <th>Students</th>
-                  <th>Status</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {results.map((r) => (
+      {(() => {
+        const filteredResults = results.filter((r) => {
+          const cid = typeof r.course === 'object' ? r.course?._id : r.course;
+          const matchCourse = !courseFilter || cid === courseFilter;
+          const matchExam = !examFilter.trim() || (r.examName || '').toLowerCase().includes(examFilter.trim().toLowerCase());
+          return matchCourse && matchExam;
+        });
+
+        return (
+          <div className="card">
+            <div className="card-header">
+              <h2 className="card-title">Exam Results List ({filteredResults.length})</h2>
+            </div>
+
+            <div className="filters">
+              <div className="search-bar">
+                <Search size={16} />
+                <input
+                  type="text"
+                  placeholder="Filter by exam name..."
+                  value={examFilter}
+                  onChange={(e) => setExamFilter(e.target.value)}
+                />
+              </div>
+              <select
+                className="form-control"
+                style={{ width: 'auto' }}
+                value={courseFilter}
+                onChange={(e) => setCourseFilter(e.target.value)}
+              >
+                <option value="">All Courses</option>
+                {courses.map((c) => (
+                  <option key={c._id} value={c._id}>{c.code} — {c.name}</option>
+                ))}
+              </select>
+              {(courseFilter || examFilter) && (
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => { setCourseFilter(''); setExamFilter(''); }}
+                >
+                  Clear Filters
+                </button>
+              )}
+            </div>
+
+            {filteredResults.length === 0 ? (
+              <div className="empty-state">
+                <div className="empty-state-icon"><Trophy size={36} /></div>
+                <h3>No matching results found</h3>
+              </div>
+            ) : (
+              <div className="table-wrapper">
+                <table className="table">
+                  <thead>
+                    <tr>
+                      <th>Course</th>
+                      <th>Exam</th>
+                      <th>Max Marks</th>
+                      <th>Students</th>
+                      <th>Status</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredResults.map((r) => (
                   <tr key={r._id}>
                     <td><strong>{r.course?.code}</strong> — {r.course?.name}</td>
                     <td>{r.examName}</td>
@@ -318,11 +362,13 @@ export default function ExamResults() {
                     </td>
                   </tr>
                 ))}
-              </tbody>
-            </table>
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
-        )}
-      </div>
+        );
+      })()}
     </div>
   );
 }

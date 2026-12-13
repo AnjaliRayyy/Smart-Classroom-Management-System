@@ -58,6 +58,10 @@ const publishResult = async (req, res, next) => {
     }
     result.published = req.body.published !== undefined ? Boolean(req.body.published) : true;
     await result.save();
+    await result.populate([
+      { path: 'course', select: 'code name' },
+      { path: 'entries.student', select: 'name email rollNumber' },
+    ]);
     return res.json({
       success: true,
       message: result.published ? 'Results published.' : 'Results unpublished.',
@@ -82,7 +86,8 @@ const getCourseResults = async (req, res, next) => {
     }
 
     const results = await Result.find({ course: courseId })
-      .populate('entries.student', 'name email')
+      .populate('course', 'code name')
+      .populate('entries.student', 'name email rollNumber')
       .sort({ createdAt: -1 });
 
     return res.json({ success: true, message: 'Results fetched.', data: results });
@@ -159,6 +164,10 @@ const updateResult = async (req, res, next) => {
     if (entries) result.entries = entries;
 
     await result.save();
+    await result.populate([
+      { path: 'course', select: 'code name' },
+      { path: 'entries.student', select: 'name email rollNumber' },
+    ]);
     return res.json({ success: true, message: 'Results updated.', data: result });
   } catch (err) {
     next(err);
