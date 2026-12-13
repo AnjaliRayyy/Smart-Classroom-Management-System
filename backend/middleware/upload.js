@@ -48,7 +48,7 @@ const fileFilter = (req, file, cb) => {
   }
 };
 
-// ─── Multer Instance ──────────────────────────────────────────────────────────
+// ─── Multer Instance (Disk for legacy routes, Memory for Cloudinary) ─────────
 const upload = multer({
   storage,
   fileFilter,
@@ -57,4 +57,13 @@ const upload = multer({
   },
 });
 
+const memoryUpload = multer({
+  storage: multer.memoryStorage(),
+  fileFilter,
+  limits: {
+    fileSize: 10 * 1024 * 1024, // 10 MB
+  },
+});
+
 module.exports = upload;
+module.exports.memoryUpload = memoryUpload;

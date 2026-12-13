@@ -7,17 +7,17 @@ const {
   deleteMaterial,
 } = require('../controllers/material.controller');
 const { authenticate, authorize } = require('../middleware/auth');
-const upload = require('../middleware/upload');
+const { memoryUpload } = require('../middleware/upload');
 
 const router = express.Router();
 
 router.use(authenticate);
 
-// POST /api/materials (teacher) - upload study material
+// POST /api/materials (teacher) - upload study material to Cloudinary
 router.post(
   '/',
   authorize('teacher'),
-  upload.single('file'),
+  memoryUpload.single('file'),
   [
     body('courseId').isMongoId().withMessage('Valid courseId is required'),
     body('title').trim().notEmpty().withMessage('Title is required'),

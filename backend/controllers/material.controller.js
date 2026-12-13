@@ -1,7 +1,13 @@
 const { validationResult } = require('express-validator');
 const path = require('path');
+const fs = require('fs');
 const Material = require('../models/Material');
 const Course = require('../models/Course');
+const {
+  cloudinary,
+  isCloudinaryConfigured,
+  uploadBufferToCloudinary,
+} = require('../config/cloudinary');
 
 // ─── POST /api/materials  (teacher) ──────────────────────────────────────────
 const uploadMaterial = async (req, res, next) => {
@@ -15,6 +21,14 @@ const uploadMaterial = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'No file uploaded.', data: null });
     }
 
+    if (!isCloudinaryConfigured()) {
+      return res.status(503).json({
+        success: false,
+        message: 'Cloudinary is not configured. Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET.',
+        data: null,
+      });
+    }
+
     const { courseId, title } = req.body;
 
     const course = await Course.findById(courseId);
@@ -25,10 +39,21 @@ const uploadMaterial = async (req, res, next) => {
       return res.status(403).json({ success: false, message: 'You can only upload materials for your own courses.', data: null });
     }
 
+    const cloudResult = await uploadBufferToCloudinary(req.file.buffer, {
+      originalName: req.file.originalname,
+      mimetype: req.file.mimetype,
+      folder: `scms/materials/${course.code || courseId}`,
+    });
+
     const material = await Material.create({
       course: courseId,
       title,
-      filename: req.file.filename,
+      filename: cloudResult.public_id,
+      fileUrl: cloudResult.secure_url,
+      cloudinaryId: cloudResult.public_id,
+      resourceType: cloudResult.resource_type === 'image' ? 'image' : 'raw',
+      mimeType: req.file.mimetype,
+      fileSize: req.file.size,
       originalName: req.file.originalname,
       uploadedBy: req.user._id,
     });
@@ -49,7 +74,6 @@ const getMaterials = async (req, res, next) => {
       return res.status(404).json({ success: false, message: 'Course not found.', data: null });
     }
 
-    // Access check: teacher of course or enrolled student
     if (
       req.user.role === 'teacher' &&
       course.teacher.toString() !== req.user._id.toString()
@@ -64,14 +88,14 @@ const getMaterials = async (req, res, next) => {
     }
 
     const materials = await Material.find({ course: courseId })
+      .populate('course', 'code name')
       .populate('uploadedBy', 'name')
       .sort({ createdAt: -1 });
 
-    // Build download URLs
     const baseUrl = `${req.protocol}://${req.get('host')}`;
     const data = materials.map((m) => ({
       ...m.toObject(),
-      downloadUrl: `${baseUrl}/uploads/${m.filename}`,
+      downloadUrl: m.fileUrl || `${baseUrl}/uploads/${m.filename}`,
     }));
 
     return res.json({ success: true, message: 'Materials fetched.', data });
@@ -106,7 +130,10 @@ const downloadMaterial = async (req, res, next) => {
       return res.status(403).json({ success: false, message: 'Access denied.', data: null });
     }
 
-    const fs = require('fs');
+    if (material.fileUrl) {
+      return res.redirect(material.fileUrl);
+    }
+
     const filePath = path.join(__dirname, '..', 'uploads', material.filename);
     if (!fs.existsSync(filePath)) {
       return res.status(404).json({ success: false, message: 'File not found on server.', data: null });
@@ -118,7 +145,7 @@ const downloadMaterial = async (req, res, next) => {
   }
 };
 
-// ─── DELETE /api/materials/:id  (teacher) ────────────────────────────────────
+// ─── DELETE /api/materials/:id  (teacher, admin) ─────────────────────────────
 const deleteMaterial = async (req, res, next) => {
   try {
     const material = await Material.findById(req.params.id);
@@ -129,10 +156,14 @@ const deleteMaterial = async (req, res, next) => {
       return res.status(403).json({ success: false, message: 'Access denied.', data: null });
     }
 
-    // Optionally delete file from disk
-    const fs = require('fs');
-    const filePath = path.join(__dirname, '..', 'uploads', material.filename);
-    if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+    if (material.cloudinaryId && isCloudinaryConfigured()) {
+      await cloudinary.uploader.destroy(material.cloudinaryId, {
+        resource_type: material.resourceType || 'raw',
+      });
+    } else if (material.filename) {
+      const filePath = path.join(__dirname, '..', 'uploads', material.filename);
+      if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+    }
 
     await material.deleteOne();
     return res.json({ success: true, message: 'Material deleted.', data: null });

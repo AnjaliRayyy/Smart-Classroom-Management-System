@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { FileText, Search } from 'lucide-react';
+import { FileText, Search, Download } from 'lucide-react';
 import api from '../../api/axios';
 import LoadingSpinner from '../../components/LoadingSpinner';
 import { toast } from '../../components/Alert';
@@ -108,12 +108,12 @@ export default function StudentMaterials() {
                     <td>{new Date(m.uploadedAt || m.createdAt).toLocaleDateString()}</td>
                     <td>
                       <a
-                        href={`/api/materials/${m._id}/download`}
+                        href={m.fileUrl || m.downloadUrl || `/api/materials/${m._id}/download`}
                         target="_blank"
-                        rel="noreferrer"
+                        rel="noopener noreferrer"
                         className="btn btn-primary btn-sm"
                       >
-                        ⬇ Download
+                        <Download size={14} /> Download
                       </a>
                     </td>
                   </tr>

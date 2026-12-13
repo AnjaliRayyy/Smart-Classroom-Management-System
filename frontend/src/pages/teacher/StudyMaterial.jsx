@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { FileText } from 'lucide-react';
+import { FileText, Download } from 'lucide-react';
 import api from '../../api/axios';
 import { useAuth } from '../../context/AuthContext';
 import LoadingSpinner from '../../components/LoadingSpinner';
@@ -168,12 +168,12 @@ export default function StudyMaterial() {
                   </div>
                   <div style={{ display: 'flex', gap: '0.4rem' }}>
                     <a
-                      href={`/api/materials/${m._id}/download`}
+                      href={m.fileUrl || m.downloadUrl || `/api/materials/${m._id}/download`}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className="btn btn-secondary btn-sm"
                     >
-                      Download
+                      <Download size={14} /> Download
                     </a>
                     {(m.uploadedBy?._id || m.uploadedBy) === myId && (
                       <button className="btn btn-danger btn-sm" onClick={() => setDeleteTarget(m._id)}>
