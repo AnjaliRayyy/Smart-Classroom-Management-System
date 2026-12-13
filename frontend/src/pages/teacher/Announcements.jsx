@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Megaphone } from 'lucide-react';
 import api from '../../api/axios';
 import { useAuth } from '../../context/AuthContext';
 import LoadingSpinner from '../../components/LoadingSpinner';
@@ -86,7 +87,7 @@ export default function TeacherAnnouncements() {
     <div className="page-container">
       <div className="page-header">
         <div>
-          <h1 className="page-title">📢 Announcements</h1>
+          <h1 className="page-title"><Megaphone size={24} /> Announcements</h1>
           <p className="page-subtitle">Post updates and notices for your students</p>
         </div>
       </div>
@@ -144,7 +145,7 @@ export default function TeacherAnnouncements() {
           </div>
           {announcements.length === 0 ? (
             <div className="empty-state">
-              <div className="empty-state-icon">📢</div>
+              <div className="empty-state-icon"><Megaphone size={36} /></div>
               <h3>No announcements yet</h3>
             </div>
           ) : (

@@ -1,6 +1,15 @@
 import React, { useState } from 'react';
+import { ToastContainer as ReactToastifyContainer, toast as rtToast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+import { CheckCircle2, XCircle, AlertTriangle, Info, X } from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
 
-const ICONS = { success: '✅', danger: '❌', warning: '⚠️', info: 'ℹ️' };
+const ICONS = {
+  success: <CheckCircle2 size={18} strokeWidth={2} />,
+  danger: <XCircle size={18} strokeWidth={2} />,
+  warning: <AlertTriangle size={18} strokeWidth={2} />,
+  info: <Info size={18} strokeWidth={2} />,
+};
 
 /**
  * Alert — dismissable inline alert.
@@ -17,50 +26,46 @@ export default function Alert({ type = 'info', message, onDismiss }) {
 
   return (
     <div className={`alert alert-${type}`} role="alert">
-      <span>{ICONS[type]}</span>
+      <span style={{ display: 'inline-flex', alignItems: 'center' }}>{ICONS[type]}</span>
       <span style={{ flex: 1 }}>{message}</span>
-      <button className="alert-dismiss" onClick={handleDismiss} aria-label="Dismiss">×</button>
+      <button
+        className="alert-dismiss"
+        onClick={handleDismiss}
+        aria-label="Dismiss"
+        style={{ display: 'inline-flex', alignItems: 'center' }}
+      >
+        <X size={16} />
+      </button>
     </div>
   );
 }
 
-/* ===== Toast system ===== */
-let _setToasts = null;
-let _id = 0;
-
 /**
- * ToastContainer — place once at app root to render toasts.
+ * ToastContainer — place once at app root to render react-toastify toasts.
  */
 export function ToastContainer() {
-  const [toasts, setToasts] = useState([]);
-  _setToasts = setToasts;
-
-  const remove = (id) => setToasts((t) => t.filter((x) => x.id !== id));
-
+  const { theme } = useTheme();
   return (
-    <div className="toast-container">
-      {toasts.map((t) => (
-        <div key={t.id} className={`toast alert-${t.type}`}>
-          <span>{ICONS[t.type]}</span>
-          <span style={{ flex: 1 }}>{t.message}</span>
-          <button className="alert-dismiss" onClick={() => remove(t.id)}>×</button>
-        </div>
-      ))}
-    </div>
+    <ReactToastifyContainer
+      position="top-right"
+      autoClose={3500}
+      hideProgressBar={false}
+      newestOnTop
+      closeOnClick
+      pauseOnHover
+      theme={theme === 'dark' ? 'dark' : 'light'}
+    />
   );
 }
 
 /**
- * Show a toast notification.
+ * Show a toast notification via react-toastify.
  * @param {string} message
  * @param {'success'|'danger'|'warning'|'info'} type
- * @param {number} duration ms
  */
-export function toast(message, type = 'info', duration = 3500) {
-  if (!_setToasts) return;
-  const id = ++_id;
-  _setToasts((t) => [...t, { id, message, type }]);
-  setTimeout(() => {
-    _setToasts((t) => t.filter((x) => x.id !== id));
-  }, duration);
+export function toast(message, type = 'info') {
+  if (type === 'success') return rtToast.success(message);
+  if (type === 'danger') return rtToast.error(message);
+  if (type === 'warning') return rtToast.warning(message);
+  return rtToast.info(message);
 }

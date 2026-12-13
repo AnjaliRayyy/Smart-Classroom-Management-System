@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Building2 } from 'lucide-react';
 import api from '../../api/axios';
 import LoadingSpinner from '../../components/LoadingSpinner';
 import { toast } from '../../components/Alert';
@@ -95,7 +96,7 @@ export default function ClassroomManagement() {
     <div className="page-container">
       <div className="page-header">
         <div>
-          <h1 className="page-title">🏫 Classroom Management</h1>
+          <h1 className="page-title"><Building2 size={24} /> Classroom Management</h1>
           <p className="page-subtitle">{rooms.length} classrooms configured</p>
         </div>
         <button className="btn btn-primary" onClick={startAdd}>+ Add Classroom</button>

@@ -141,8 +141,21 @@ const updateResult = async (req, res, next) => {
     }
 
     const { entries, maxMarks, examName } = req.body;
+    const effectiveMaxMarks = maxMarks !== undefined ? Number(maxMarks) : result.maxMarks;
+    const entriesToCheck = entries || result.entries;
+
+    for (const entry of entriesToCheck) {
+      if (entry.marks > effectiveMaxMarks) {
+        return res.status(400).json({
+          success: false,
+          message: `Marks for a student (${entry.marks}) exceed max marks (${effectiveMaxMarks}).`,
+          data: null,
+        });
+      }
+    }
+
     if (examName) result.examName = examName;
-    if (maxMarks) result.maxMarks = maxMarks;
+    if (maxMarks !== undefined) result.maxMarks = effectiveMaxMarks;
     if (entries) result.entries = entries;
 
     await result.save();

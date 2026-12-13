@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Calendar, Building2, GraduationCap } from 'lucide-react';
 import api from '../../api/axios';
 import LoadingSpinner from '../../components/LoadingSpinner';
 import Alert, { toast } from '../../components/Alert';
@@ -154,7 +155,7 @@ export default function TimetableManagement() {
     <div className="page-container">
       <div className="page-header">
         <div>
-          <h1 className="page-title">📅 Timetable Management</h1>
+          <h1 className="page-title"><Calendar size={24} /> Timetable Management</h1>
           <p className="page-subtitle">{entries.length} scheduled classes</p>
         </div>
         <div style={{ display: 'flex', gap: '0.5rem' }}>
@@ -262,7 +263,9 @@ export default function TimetableManagement() {
                       </div>
                       <div style={{ fontSize: '0.8rem', marginTop: '0.2rem' }}>{slot.course?.name}</div>
                       <div style={{ fontSize: '0.75rem', opacity: 0.9, marginTop: '0.25rem' }}>
-                        🏫 {slot.classroom?.roomNumber} · 🎓 {slot.teacher?.name}
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
+                          <Building2 size={13} /> {slot.classroom?.roomNumber} · <GraduationCap size={13} /> {slot.teacher?.name}
+                        </span>
                       </div>
                       <div style={{ display: 'flex', gap: '0.35rem', marginTop: '0.5rem' }}>
                         <button className="btn btn-secondary btn-sm" style={{ padding: '0.15rem 0.5rem', fontSize: '0.7rem' }} onClick={() => startEdit(slot)}>Edit</button>

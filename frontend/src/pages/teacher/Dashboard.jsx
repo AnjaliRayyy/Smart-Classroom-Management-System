@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { BookOpen, Users, Calendar, Coffee, Building2, Megaphone } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import api from '../../api/axios';
 import { useAuth } from '../../context/AuthContext';
@@ -69,17 +70,17 @@ export default function TeacherDashboard() {
 
       <div className="stats-grid">
         <div className="stat-card">
-          <div className="stat-icon">📚</div>
+          <div className="stat-icon"><BookOpen size={24} /></div>
           <div className="stat-value">{courses.length}</div>
           <div className="stat-label">My Courses</div>
         </div>
         <div className="stat-card">
-          <div className="stat-icon">🎒</div>
+          <div className="stat-icon"><Users size={24} /></div>
           <div className="stat-value">{totalStudents}</div>
           <div className="stat-label">Enrolled Students</div>
         </div>
         <div className="stat-card">
-          <div className="stat-icon">📅</div>
+          <div className="stat-icon"><Calendar size={24} /></div>
           <div className="stat-value">{todayClasses.length}</div>
           <div className="stat-label">Classes Today</div>
         </div>
@@ -89,11 +90,11 @@ export default function TeacherDashboard() {
         {/* Today's Classes */}
         <div className="card">
           <div className="card-header">
-            <h2 className="card-title">📅 Today's Classes</h2>
+            <h2 className="card-title"><Calendar size={18} /> Today's Classes</h2>
           </div>
           {todayClasses.length === 0 ? (
             <div className="empty-state">
-              <div className="empty-state-icon">☕</div>
+              <div className="empty-state-icon"><Coffee size={36} /></div>
               <h3>No classes scheduled today</h3>
             </div>
           ) : (
@@ -104,8 +105,8 @@ export default function TeacherDashboard() {
                     <strong>{slot.course?.code} — {slot.course?.name}</strong>
                     <span className="badge badge-primary">{slot.startTime} - {slot.endTime}</span>
                   </div>
-                  <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginTop: '0.35rem' }}>
-                    🏫 Room {slot.classroom?.roomNumber}
+                  <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginTop: '0.35rem', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
+                    <Building2 size={14} /> Room {slot.classroom?.roomNumber}
                   </div>
                 </div>
               ))}
@@ -116,11 +117,11 @@ export default function TeacherDashboard() {
         {/* My Courses */}
         <div className="card">
           <div className="card-header">
-            <h2 className="card-title">📚 My Courses</h2>
+            <h2 className="card-title"><BookOpen size={18} /> My Courses</h2>
           </div>
           {courses.length === 0 ? (
             <div className="empty-state">
-              <div className="empty-state-icon">📚</div>
+              <div className="empty-state-icon"><BookOpen size={36} /></div>
               <h3>No courses assigned yet</h3>
             </div>
           ) : (
@@ -142,7 +143,7 @@ export default function TeacherDashboard() {
       {/* Recent Announcements */}
       <div className="card" style={{ marginTop: '1.5rem' }}>
         <div className="card-header">
-          <h2 className="card-title">📢 Recent Announcements</h2>
+          <h2 className="card-title"><Megaphone size={18} /> Recent Announcements</h2>
           <Link to="/teacher/announcements" className="btn btn-secondary btn-sm">Manage</Link>
         </div>
         {announcements.length === 0 ? (

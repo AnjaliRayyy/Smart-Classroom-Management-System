@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { ClipboardList, Search } from 'lucide-react';
 import api from '../../api/axios';
 import { useAuth } from '../../context/AuthContext';
 import LoadingSpinner from '../../components/LoadingSpinner';
@@ -88,7 +89,7 @@ export default function AttendanceView() {
     <div className="page-container">
       <div className="page-header">
         <div>
-          <h1 className="page-title">📋 Attendance Records</h1>
+          <h1 className="page-title"><ClipboardList size={24} /> Attendance Records</h1>
           <p className="page-subtitle">View and filter attendance history per course</p>
         </div>
       </div>
@@ -115,7 +116,7 @@ export default function AttendanceView() {
           />
 
           <div className="search-bar">
-            🔍
+            <Search size={16} />
             <input
               type="text"
               placeholder="Filter by student name..."
@@ -138,7 +139,7 @@ export default function AttendanceView() {
           <LoadingSpinner message="Loading records..." />
         ) : rows.length === 0 ? (
           <div className="empty-state">
-            <div className="empty-state-icon">📋</div>
+            <div className="empty-state-icon"><ClipboardList size={36} /></div>
             <h3>No attendance records found</h3>
           </div>
         ) : (

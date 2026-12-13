@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { FileText } from 'lucide-react';
 import api from '../../api/axios';
 import { useAuth } from '../../context/AuthContext';
 import LoadingSpinner from '../../components/LoadingSpinner';
@@ -94,7 +95,7 @@ export default function StudyMaterial() {
     <div className="page-container">
       <div className="page-header">
         <div>
-          <h1 className="page-title">📄 Study Materials</h1>
+          <h1 className="page-title"><FileText size={24} /> Study Materials</h1>
           <p className="page-subtitle">Upload lecture notes, slides, and resources</p>
         </div>
       </div>
@@ -149,7 +150,7 @@ export default function StudyMaterial() {
           </div>
           {materials.length === 0 ? (
             <div className="empty-state">
-              <div className="empty-state-icon">📄</div>
+              <div className="empty-state-icon"><FileText size={36} /></div>
               <h3>No materials uploaded yet</h3>
             </div>
           ) : (

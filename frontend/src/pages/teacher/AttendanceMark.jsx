@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { CheckSquare, Users } from 'lucide-react';
 import api from '../../api/axios';
 import { useAuth } from '../../context/AuthContext';
 import LoadingSpinner from '../../components/LoadingSpinner';
@@ -129,7 +130,7 @@ export default function AttendanceMark() {
     <div className="page-container">
       <div className="page-header">
         <div>
-          <h1 className="page-title">✅ Mark Attendance</h1>
+          <h1 className="page-title"><CheckSquare size={24} /> Mark Attendance</h1>
           <p className="page-subtitle">Record student attendance for a class session</p>
         </div>
       </div>
@@ -182,7 +183,7 @@ export default function AttendanceMark() {
 
           {students.length === 0 ? (
             <div className="empty-state">
-              <div className="empty-state-icon">🎒</div>
+              <div className="empty-state-icon"><Users size={36} /></div>
               <h3>No students enrolled</h3>
               <p>Select a course with enrolled students to mark attendance.</p>
             </div>

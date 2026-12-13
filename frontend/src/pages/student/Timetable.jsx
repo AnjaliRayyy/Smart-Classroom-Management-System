@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Calendar, Building2, GraduationCap } from 'lucide-react';
 import api from '../../api/axios';
 import LoadingSpinner from '../../components/LoadingSpinner';
 import { toast } from '../../components/Alert';
@@ -39,7 +40,7 @@ export default function StudentTimetable() {
     <div className="page-container">
       <div className="page-header">
         <div>
-          <h1 className="page-title">📅 Weekly Timetable</h1>
+          <h1 className="page-title"><Calendar size={24} /> Weekly Timetable</h1>
           <p className="page-subtitle">Your scheduled classes for enrolled courses</p>
         </div>
       </div>
@@ -47,7 +48,7 @@ export default function StudentTimetable() {
       {entries.length === 0 ? (
         <div className="card">
           <div className="empty-state">
-            <div className="empty-state-icon">📅</div>
+            <div className="empty-state-icon"><Calendar size={36} /></div>
             <h3>No classes scheduled</h3>
             <p>Your timetable will appear here once courses are scheduled.</p>
           </div>
@@ -72,7 +73,9 @@ export default function StudentTimetable() {
                       </div>
                       <div style={{ fontSize: '0.85rem', marginTop: '0.2rem' }}>{slot.course?.name}</div>
                       <div style={{ fontSize: '0.75rem', opacity: 0.9, marginTop: '0.3rem' }}>
-                        🏫 Room {slot.classroom?.roomNumber} · 🎓 {slot.teacher?.name}
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
+                        <Building2 size={13} /> Room {slot.classroom?.roomNumber} · <GraduationCap size={13} /> {slot.teacher?.name}
+                      </span>
                       </div>
                     </div>
                   ))}

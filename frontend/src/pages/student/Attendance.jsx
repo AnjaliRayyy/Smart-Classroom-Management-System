@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { BarChart3, AlertTriangle } from 'lucide-react';
 import api from '../../api/axios';
 import LoadingSpinner from '../../components/LoadingSpinner';
 import Alert, { toast } from '../../components/Alert';
@@ -37,7 +38,7 @@ export default function StudentAttendance() {
     <div className="page-container">
       <div className="page-header">
         <div>
-          <h1 className="page-title">📊 My Attendance</h1>
+          <h1 className="page-title"><BarChart3 size={24} /> My Attendance</h1>
           <p className="page-subtitle">Attendance percentage and session history</p>
         </div>
       </div>
@@ -45,7 +46,7 @@ export default function StudentAttendance() {
       {summary.length === 0 ? (
         <div className="card">
           <div className="empty-state">
-            <div className="empty-state-icon">📊</div>
+            <div className="empty-state-icon"><BarChart3 size={36} /></div>
             <h3>No attendance records yet</h3>
           </div>
         </div>
@@ -82,7 +83,9 @@ export default function StudentAttendance() {
                   </div>
                   {isLow && (
                     <div style={{ fontSize: '0.75rem', color: 'var(--danger)', marginTop: '0.25rem', fontWeight: 600 }}>
-                      ⚠️ Below 75% requirement
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
+                      <AlertTriangle size={14} /> Below 75% requirement
+                    </span>
                     </div>
                   )}
                 </div>

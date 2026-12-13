@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { BookOpen, AlertTriangle, Megaphone } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import api from '../../api/axios';
 import { useAuth } from '../../context/AuthContext';
@@ -69,19 +70,19 @@ export default function StudentDashboard() {
 
       <div className="stats-grid">
         <div className="stat-card">
-          <div className="stat-icon">📚</div>
+          <div className="stat-icon"><BookOpen size={24} /></div>
           <div className="stat-value">{courses.length}</div>
           <div className="stat-label">Enrolled Courses</div>
         </div>
         <div className="stat-card">
-          <div className="stat-icon">⚠️</div>
+          <div className="stat-icon" style={{ color: lowAttendance.length > 0 ? 'var(--danger)' : 'var(--success)' }}><AlertTriangle size={24} /></div>
           <div className="stat-value" style={{ color: lowAttendance.length > 0 ? 'var(--danger)' : 'var(--success)' }}>
             {lowAttendance.length}
           </div>
           <div className="stat-label">Low Attendance Alerts</div>
         </div>
         <div className="stat-card">
-          <div className="stat-icon">📢</div>
+          <div className="stat-icon"><Megaphone size={24} /></div>
           <div className="stat-value">{announcements.length}</div>
           <div className="stat-label">Recent Announcements</div>
         </div>
@@ -91,11 +92,11 @@ export default function StudentDashboard() {
         {/* Enrolled Courses */}
         <div className="card">
           <div className="card-header">
-            <h2 className="card-title">📚 Enrolled Courses</h2>
+            <h2 className="card-title"><BookOpen size={18} /> Enrolled Courses</h2>
           </div>
           {courses.length === 0 ? (
             <div className="empty-state">
-              <div className="empty-state-icon">📚</div>
+              <div className="empty-state-icon"><BookOpen size={36} /></div>
               <h3>Not enrolled in any courses yet</h3>
             </div>
           ) : (
@@ -116,12 +117,12 @@ export default function StudentDashboard() {
         {/* Recent Announcements */}
         <div className="card">
           <div className="card-header">
-            <h2 className="card-title">📢 Recent Announcements</h2>
+            <h2 className="card-title"><Megaphone size={18} /> Recent Announcements</h2>
             <Link to="/student/announcements" className="btn btn-secondary btn-sm">View All</Link>
           </div>
           {announcements.length === 0 ? (
             <div className="empty-state">
-              <div className="empty-state-icon">📢</div>
+              <div className="empty-state-icon"><Megaphone size={36} /></div>
               <h3>No announcements</h3>
             </div>
           ) : (

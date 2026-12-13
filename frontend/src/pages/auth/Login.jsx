@@ -1,27 +1,29 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { GraduationCap, Moon, Sun } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import Alert from '../../components/Alert';
 import LoadingSpinner from '../../components/LoadingSpinner';
 
 /**
- * Login page — email + password form.
+ * Login page — email or university roll number + password form.
  */
 export default function Login() {
   const { login } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
-  const [form, setForm] = useState({ email: '', password: '' });
+  const [form, setForm] = useState({ identifier: '', password: '' });
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState('');
   const [loading, setLoading] = useState(false);
 
   const validate = () => {
     const e = {};
-    if (!form.email) e.email = 'Email is required';
-    else if (!/\S+@\S+\.\S+/.test(form.email)) e.email = 'Enter a valid email';
+    const idVal = form.identifier.trim();
+    if (!idVal) e.identifier = 'Email or university roll number is required';
+    else if (idVal.includes('@') && !/\S+@\S+\.\S+/.test(idVal)) e.identifier = 'Enter a valid email';
     if (!form.password) e.password = 'Password is required';
     return e;
   };
@@ -39,7 +41,7 @@ export default function Login() {
     if (Object.keys(e2).length) { setErrors(e2); return; }
     setLoading(true);
     try {
-      await login(form.email, form.password);
+      await login(form.identifier.trim(), form.password);
       // AuthContext sets user; App.jsx will redirect based on role
       navigate('/');
     } catch (err) {
@@ -59,10 +61,12 @@ export default function Login() {
           title="Toggle light/dark mode"
           style={{ position: 'absolute', top: '1rem', right: '1rem' }}
         >
-          {theme === 'light' ? '🌙 Dark' : '☀️ Light'}
+          {theme === 'light' ? <><Moon size={15} /> Dark</> : <><Sun size={15} /> Light</>}
         </button>
         <div className="auth-logo">
-          <div style={{ fontSize: '3rem' }}>🎓</div>
+          <div style={{ display: 'flex', justifyContent: 'center', color: 'var(--primary)', marginBottom: '0.25rem' }}>
+            <GraduationCap size={44} />
+          </div>
           <h1>SCMS</h1>
           <p>Smart Classroom Management System</p>
         </div>
@@ -73,18 +77,18 @@ export default function Login() {
 
         <form onSubmit={handleSubmit} noValidate>
           <div className="form-group">
-            <label className="form-label" htmlFor="email">Email address</label>
+            <label className="form-label" htmlFor="identifier">Email or University Roll Number</label>
             <input
-              id="email"
-              name="email"
-              type="email"
-              className={`form-control${errors.email ? ' is-invalid' : ''}`}
-              value={form.email}
+              id="identifier"
+              name="identifier"
+              type="text"
+              className={`form-control${errors.identifier ? ' is-invalid' : ''}`}
+              value={form.identifier}
               onChange={handleChange}
-              placeholder="you@example.com"
-              autoComplete="email"
+              placeholder="you@example.com or 13000124136"
+              autoComplete="username"
             />
-            {errors.email && <span className="form-error">{errors.email}</span>}
+            {errors.identifier && <span className="form-error">{errors.identifier}</span>}
           </div>
 
           <div className="form-group">

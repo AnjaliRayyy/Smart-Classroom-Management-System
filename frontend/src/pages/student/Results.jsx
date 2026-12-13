@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Trophy } from 'lucide-react';
 import api from '../../api/axios';
 import LoadingSpinner from '../../components/LoadingSpinner';
 import { toast } from '../../components/Alert';
@@ -30,7 +31,7 @@ export default function StudentResults() {
     <div className="page-container">
       <div className="page-header">
         <div>
-          <h1 className="page-title">🏆 Exam Results</h1>
+          <h1 className="page-title"><Trophy size={24} /> Exam Results</h1>
           <p className="page-subtitle">Your published examination scores</p>
         </div>
       </div>
@@ -38,7 +39,7 @@ export default function StudentResults() {
       {results.length === 0 ? (
         <div className="card">
           <div className="empty-state">
-            <div className="empty-state-icon">🏆</div>
+            <div className="empty-state-icon"><Trophy size={36} /></div>
             <h3>No published results yet</h3>
           </div>
         </div>

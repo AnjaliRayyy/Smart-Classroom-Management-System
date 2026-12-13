@@ -29,20 +29,25 @@ export function AuthProvider({ children }) {
   }, [user, token]);
 
   /**
-   * Login with email & password.
-   * @param {string} email
+   * Login with email or university roll number & password.
+   * @param {string} identifier
    * @param {string} password
    * @returns {Promise<void>}
    */
-  const login = useCallback(async (email, password) => {
+  const login = useCallback(async (identifier, password) => {
     setLoading(true);
     try {
-      const { data } = await api.post('/auth/login', { email, password });
+      const { data } = await api.post('/auth/login', { identifier, password });
       setToken(data.data.token);
       setUser(data.data.user);
     } finally {
       setLoading(false);
     }
+  }, []);
+
+  /** Update cached user info after profile edits */
+  const updateUser = useCallback((partial) => {
+    setUser((prev) => (prev ? { ...prev, ...partial } : prev));
   }, []);
 
   /**
@@ -77,6 +82,7 @@ export function AuthProvider({ children }) {
     login,
     register,
     logout,
+    updateUser,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

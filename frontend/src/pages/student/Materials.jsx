@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { FileText, Search } from 'lucide-react';
 import api from '../../api/axios';
 import LoadingSpinner from '../../components/LoadingSpinner';
 import { toast } from '../../components/Alert';
@@ -53,7 +54,7 @@ export default function StudentMaterials() {
     <div className="page-container">
       <div className="page-header">
         <div>
-          <h1 className="page-title">📄 Study Materials</h1>
+          <h1 className="page-title"><FileText size={24} /> Study Materials</h1>
           <p className="page-subtitle">Browse and download lecture notes & resources</p>
         </div>
       </div>
@@ -61,7 +62,7 @@ export default function StudentMaterials() {
       <div className="card">
         <div className="filters">
           <div className="search-bar">
-            🔍
+            <Search size={16} />
             <input
               type="text"
               placeholder="Search materials..."
@@ -83,7 +84,7 @@ export default function StudentMaterials() {
 
         {filtered.length === 0 ? (
           <div className="empty-state">
-            <div className="empty-state-icon">📄</div>
+            <div className="empty-state-icon"><FileText size={36} /></div>
             <h3>No study materials found</h3>
           </div>
         ) : (

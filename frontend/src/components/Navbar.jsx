@@ -1,9 +1,14 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { Menu, GraduationCap, Moon, Sun, ShieldCheck, BookOpen, UserCheck, LogOut } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 
-const ROLE_LABELS = { admin: '🛡 Admin', teacher: '🎓 Teacher', student: '🎒 Student' };
+const ROLE_LABELS = {
+  admin: <><ShieldCheck size={14} /> Admin</>,
+  teacher: <><UserCheck size={14} /> Teacher</>,
+  student: <><BookOpen size={14} /> Student</>,
+};
 
 /**
  * Navbar — top navigation bar with branding, user info, theme toggle, logout.
@@ -24,10 +29,10 @@ export default function Navbar({ onMenuToggle }) {
       <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
         {/* Hamburger for mobile / sidebar toggle */}
         <button className="navbar-toggle-btn" onClick={onMenuToggle} title="Toggle menu">
-          ☰
+          <Menu size={18} />
         </button>
         <Link to="/" className="navbar-brand">
-          <span style={{ fontSize: '1.5rem' }}>🎓</span>
+          <GraduationCap size={24} />
           <span>SCMS</span>
         </Link>
       </div>
@@ -35,16 +40,21 @@ export default function Navbar({ onMenuToggle }) {
       <div className="navbar-actions">
         {/* Theme toggle */}
         <button className="navbar-toggle-btn" onClick={toggleTheme} title="Toggle theme">
-          {theme === 'light' ? '🌙 Dark' : '☀️ Light'}
+          {theme === 'light' ? <><Moon size={15} /> Dark</> : <><Sun size={15} /> Light</>}
         </button>
 
         {user && (
           <>
-            <span className="navbar-user">
+            <Link
+              to={`/${user.role}/profile`}
+              className="navbar-user"
+              style={{ textDecoration: 'none', color: 'inherit' }}
+              title="View Profile"
+            >
               <strong>{user.name}</strong> · {ROLE_LABELS[user.role] || user.role}
-            </span>
+            </Link>
             <button className="btn btn-secondary btn-sm" onClick={handleLogout}>
-              Logout
+              <LogOut size={14} /> Logout
             </button>
           </>
         )}

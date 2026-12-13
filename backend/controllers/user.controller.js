@@ -24,12 +24,115 @@ const approveUser = async (req, res, next) => {
     if (!user) {
       return res.status(404).json({ success: false, message: 'User not found.', data: null });
     }
-    if (user.role !== 'teacher') {
-      return res.status(400).json({ success: false, message: 'Only teacher accounts require approval.', data: null });
+    if (user.role === 'admin') {
+      return res.status(400).json({ success: false, message: 'Admin approval status cannot be changed.', data: null });
     }
-    user.isApproved = true;
+    const nextStatus = req.body?.isApproved !== undefined ? Boolean(req.body.isApproved) : true;
+    user.isApproved = nextStatus;
     await user.save();
-    return res.json({ success: true, message: 'Teacher approved.', data: user });
+    return res.json({
+      success: true,
+      message: nextStatus ? `${user.role} approved.` : `${user.role} suspended.`,
+      data: user,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// ─── PUT /api/users/:id  (admin only) ─────────────────────────────────────────
+const updateUser = async (req, res, next) => {
+  try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({ success: false, message: errors.array()[0].msg, data: null });
+    }
+
+    const user = await User.findById(req.params.id);
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found.', data: null });
+    }
+
+    const {
+      name,
+      email,
+      rollNumber,
+      phone,
+      department,
+      role,
+      registrationYear,
+      academicSession,
+      semester,
+      employeeId,
+      designation,
+      qualification,
+    } = req.body;
+
+    if (email !== undefined) {
+      const normalizedEmail = email ? email.trim().toLowerCase() : undefined;
+      if (normalizedEmail) {
+        const dup = await User.findOne({ email: normalizedEmail, _id: { $ne: user._id } });
+        if (dup) {
+          return res.status(409).json({ success: false, message: 'Email is already in use.', data: null });
+        }
+        user.email = normalizedEmail;
+      } else {
+        user.email = undefined;
+      }
+    }
+
+    if (rollNumber !== undefined) {
+      const normalizedRoll = rollNumber ? rollNumber.trim().toUpperCase() : undefined;
+      if (normalizedRoll) {
+        const dupRoll = await User.findOne({ rollNumber: normalizedRoll, _id: { $ne: user._id } });
+        if (dupRoll) {
+          return res.status(409).json({ success: false, message: 'University roll number is already in use.', data: null });
+        }
+        user.rollNumber = normalizedRoll;
+      } else {
+        user.rollNumber = undefined;
+      }
+    }
+
+    if (name !== undefined && name.trim()) user.name = name.trim();
+    if (phone !== undefined) user.phone = phone.trim() || undefined;
+    if (department !== undefined) user.department = department.trim() || undefined;
+    if (role !== undefined && req.params.id !== req.user._id.toString()) user.role = role;
+
+    if (registrationYear !== undefined) {
+      user.registrationYear = registrationYear ? Number(registrationYear) : undefined;
+    }
+    if (academicSession !== undefined) user.academicSession = academicSession.trim() || undefined;
+    if (semester !== undefined) user.semester = semester.trim() || undefined;
+    if (employeeId !== undefined) user.employeeId = employeeId.trim() ? employeeId.trim().toUpperCase() : undefined;
+    if (designation !== undefined) user.designation = designation.trim() || undefined;
+    if (qualification !== undefined) user.qualification = qualification.trim() || undefined;
+
+    await user.save();
+    const updated = await User.findById(user._id).select('-password');
+    return res.json({ success: true, message: 'User updated.', data: updated });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// ─── PATCH /api/users/:id/reset-password  (admin only) ────────────────────────
+const resetUserPassword = async (req, res, next) => {
+  try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({ success: false, message: errors.array()[0].msg, data: null });
+    }
+
+    const user = await User.findById(req.params.id);
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found.', data: null });
+    }
+
+    user.password = req.body.newPassword;
+    await user.save();
+
+    return res.json({ success: true, message: 'Password reset successfully.', data: null });
   } catch (err) {
     next(err);
   }
@@ -108,14 +211,31 @@ const unenrollStudent = async (req, res, next) => {
 // ─── DELETE /api/users/:id  (admin only) ──────────────────────────────────────
 const deleteUser = async (req, res, next) => {
   try {
+    if (req.params.id === req.user._id.toString()) {
+      return res.status(400).json({ success: false, message: 'You cannot delete your own admin account.', data: null });
+    }
+
     const user = await User.findByIdAndDelete(req.params.id);
     if (!user) {
       return res.status(404).json({ success: false, message: 'User not found.', data: null });
     }
+
+    if (user.role === 'student') {
+      await Course.updateMany({ students: user._id }, { $pull: { students: user._id } });
+    }
+
     return res.json({ success: true, message: 'User deleted.', data: null });
   } catch (err) {
     next(err);
   }
 };
 
-module.exports = { listUsers, approveUser, enrollStudent, unenrollStudent, deleteUser };
+module.exports = {
+  listUsers,
+  approveUser,
+  updateUser,
+  resetUserPassword,
+  enrollStudent,
+  unenrollStudent,
+  deleteUser,
+};

@@ -10,9 +10,50 @@ const userSchema = new mongoose.Schema(
     },
     email: {
       type: String,
-      required: [true, 'Email is required'],
       unique: true,
+      sparse: true,
       lowercase: true,
+      trim: true,
+    },
+    rollNumber: {
+      type: String,
+      trim: true,
+      uppercase: true,
+      unique: true,
+      sparse: true,
+    },
+    phone: {
+      type: String,
+      trim: true,
+    },
+    department: {
+      type: String,
+      trim: true,
+    },
+    // Student-specific academic details
+    registrationYear: {
+      type: Number,
+    },
+    academicSession: {
+      type: String,
+      trim: true,
+    },
+    semester: {
+      type: String,
+      trim: true,
+    },
+    // Teacher-specific professional details
+    employeeId: {
+      type: String,
+      trim: true,
+      uppercase: true,
+    },
+    designation: {
+      type: String,
+      trim: true,
+    },
+    qualification: {
+      type: String,
       trim: true,
     },
     password: {
@@ -25,12 +66,11 @@ const userSchema = new mongoose.Schema(
       enum: ['admin', 'teacher', 'student'],
       required: [true, 'Role is required'],
     },
-    // Teachers require admin approval before they can log in
+    // Both teachers and students require admin approval before they can log in
     isApproved: {
       type: Boolean,
       default: function () {
-        // Admins and students are auto-approved; teachers need manual approval
-        return this.role !== 'teacher';
+        return this.role === 'admin';
       },
     },
     // Courses the student is enrolled in (populated for students)

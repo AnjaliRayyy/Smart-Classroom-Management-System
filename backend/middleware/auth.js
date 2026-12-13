@@ -30,8 +30,8 @@ const authenticate = async (req, res, next) => {
       });
     }
 
-    // Teachers must be approved by admin before accessing the system
-    if (user.role === 'teacher' && !user.isApproved) {
+    // Non-admin accounts (teachers & students) must be approved by admin before accessing the system
+    if (user.role !== 'admin' && !user.isApproved) {
       return res.status(403).json({
         success: false,
         message: 'Your account is pending admin approval.',

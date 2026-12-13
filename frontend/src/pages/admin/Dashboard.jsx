@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Users, GraduationCap, BookOpen, Building2, Clock, CheckCircle2 } from 'lucide-react';
 import api from '../../api/axios';
 import LoadingSpinner from '../../components/LoadingSpinner';
 import Alert from '../../components/Alert';
@@ -69,11 +70,11 @@ export default function AdminDashboard() {
       {stats && (
         <div className="stats-grid">
           {[
-            { label: 'Total Students', value: stats.students ?? 0, icon: '🎒' },
-            { label: 'Total Teachers', value: stats.teachers ?? 0, icon: '🎓' },
-            { label: 'Total Courses', value: stats.courses ?? 0, icon: '📚' },
-            { label: 'Classrooms', value: stats.classrooms ?? 0, icon: '🏫' },
-            { label: 'Pending Approvals', value: stats.pendingTeachers ?? 0, icon: '⏳' },
+            { label: 'Total Students', value: stats.students ?? 0, icon: <Users size={22} /> },
+            { label: 'Total Teachers', value: stats.teachers ?? 0, icon: <GraduationCap size={22} /> },
+            { label: 'Total Courses', value: stats.courses ?? 0, icon: <BookOpen size={22} /> },
+            { label: 'Classrooms', value: stats.classrooms ?? 0, icon: <Building2 size={22} /> },
+            { label: 'Pending Approvals', value: stats.pendingTeachers ?? 0, icon: <Clock size={22} /> },
           ].map(({ label, value, icon }) => (
             <div className="stat-card" key={label}>
               <div className="stat-icon">{icon}</div>
@@ -92,7 +93,7 @@ export default function AdminDashboard() {
         </div>
         {pending.length === 0 ? (
           <div className="empty-state">
-            <div className="empty-state-icon">✅</div>
+            <div className="empty-state-icon"><CheckCircle2 size={36} /></div>
             <h3>No pending approvals</h3>
             <p>All teacher accounts have been reviewed.</p>
           </div>

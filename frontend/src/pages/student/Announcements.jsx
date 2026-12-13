@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Megaphone } from 'lucide-react';
 import api from '../../api/axios';
 import LoadingSpinner from '../../components/LoadingSpinner';
 import { toast } from '../../components/Alert';
@@ -37,7 +38,7 @@ export default function StudentAnnouncements() {
     <div className="page-container">
       <div className="page-header">
         <div>
-          <h1 className="page-title">📢 Announcements</h1>
+          <h1 className="page-title"><Megaphone size={24} /> Announcements</h1>
           <p className="page-subtitle">Stay updated with course and campus notices</p>
         </div>
         <div style={{ display: 'flex', gap: '0.4rem' }}>
@@ -56,7 +57,7 @@ export default function StudentAnnouncements() {
       {filtered.length === 0 ? (
         <div className="card">
           <div className="empty-state">
-            <div className="empty-state-icon">📢</div>
+            <div className="empty-state-icon"><Megaphone size={36} /></div>
             <h3>No announcements</h3>
           </div>
         </div>

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { FileEdit } from 'lucide-react';
 import api from '../../api/axios';
 import { useAuth } from '../../context/AuthContext';
 import LoadingSpinner from '../../components/LoadingSpinner';
@@ -69,7 +70,7 @@ export default function StudentAssignments() {
     <div className="page-container">
       <div className="page-header">
         <div>
-          <h1 className="page-title">📝 Assignments</h1>
+          <h1 className="page-title"><FileEdit size={24} /> Assignments</h1>
           <p className="page-subtitle">View upcoming assignments, submit work, and check grades</p>
         </div>
       </div>
@@ -77,7 +78,7 @@ export default function StudentAssignments() {
       {assignments.length === 0 ? (
         <div className="card">
           <div className="empty-state">
-            <div className="empty-state-icon">📝</div>
+            <div className="empty-state-icon"><FileEdit size={36} /></div>
             <h3>No assignments assigned</h3>
           </div>
         </div>

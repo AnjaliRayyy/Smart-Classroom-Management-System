@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { KeyRound } from 'lucide-react';
 import api from '../../api/axios';
 import { useAuth } from '../../context/AuthContext';
 import LoadingSpinner from '../../components/LoadingSpinner';
@@ -109,7 +110,7 @@ export default function RoomBooking() {
     <div className="page-container">
       <div className="page-header">
         <div>
-          <h1 className="page-title">🔑 Extra Classroom Booking</h1>
+          <h1 className="page-title"><KeyRound size={24} /> Extra Classroom Booking</h1>
           <p className="page-subtitle">Reserve a free classroom for extra or make-up classes</p>
         </div>
       </div>
@@ -198,7 +199,7 @@ export default function RoomBooking() {
           </div>
           {bookings.length === 0 ? (
             <div className="empty-state">
-              <div className="empty-state-icon">🔑</div>
+              <div className="empty-state-icon"><KeyRound size={36} /></div>
               <h3>No extra bookings yet</h3>
             </div>
           ) : (

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { BookOpen } from 'lucide-react';
 import api from '../../api/axios';
 import LoadingSpinner from '../../components/LoadingSpinner';
 import Alert, { toast } from '../../components/Alert';
@@ -116,7 +117,7 @@ export default function CourseManagement() {
     <div className="page-container">
       <div className="page-header">
         <div>
-          <h1 className="page-title">📚 Course Management</h1>
+          <h1 className="page-title"><BookOpen size={24} /> Course Management</h1>
           <p className="page-subtitle">{courses.length} courses</p>
         </div>
         <button className="btn btn-primary" onClick={startAdd}>+ Add Course</button>

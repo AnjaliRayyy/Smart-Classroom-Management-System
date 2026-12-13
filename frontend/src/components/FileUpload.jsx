@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { Paperclip, FileText } from 'lucide-react';
 
 const ACCEPTED = '.pdf,.doc,.docx,.ppt,.pptx,.png,.jpg,.jpeg,.gif';
 const MAX_MB = 10;
@@ -59,7 +60,7 @@ export default function FileUpload({
         tabIndex={0}
         onKeyDown={(e) => e.key === 'Enter' && inputRef.current?.click()}
       >
-        <div className="file-upload-icon">📎</div>
+        <div className="file-upload-icon" style={{ display: 'flex', justifyContent: 'center' }}><Paperclip size={26} /></div>
         <div className="file-upload-label">{label}</div>
         <div style={{ fontSize: '0.75rem', marginTop: '0.25rem', color: 'var(--text-muted)' }}>
           Max {maxSizeMB}MB · PDF, DOCX, PPTX, Images
@@ -74,7 +75,7 @@ export default function FileUpload({
       />
       {selected && (
         <div className="file-info">
-          📄 <span>{selected.name}</span>
+          <FileText size={16} /> <span>{selected.name}</span>
           <span style={{ marginLeft: 'auto', color: 'var(--text-muted)' }}>
             {(selected.size / 1024).toFixed(1)} KB
           </span>

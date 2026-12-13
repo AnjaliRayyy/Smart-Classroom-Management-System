@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Trophy } from 'lucide-react';
 import api from '../../api/axios';
 import { useAuth } from '../../context/AuthContext';
 import LoadingSpinner from '../../components/LoadingSpinner';
@@ -15,6 +16,7 @@ export default function ExamResults() {
   const [examName, setExamName] = useState('');
   const [maxMarks, setMaxMarks] = useState(100);
   const [marksMap, setMarksMap] = useState({}); // { studentId: number|string }
+  const [editingId, setEditingId] = useState(null);
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -46,13 +48,48 @@ export default function ExamResults() {
   const currentCourse = courses.find((c) => c._id === selectedCourse);
   const enrolledStudents = currentCourse?.students || [];
 
-  useEffect(() => {
+  const resetMarksForCourse = (courseId) => {
+    const course = courses.find((c) => c._id === courseId);
     const initial = {};
-    enrolledStudents.forEach((s) => {
+    (course?.students || []).forEach((s) => {
       initial[s._id || s] = '';
     });
     setMarksMap(initial);
-  }, [selectedCourse]);
+  };
+
+  useEffect(() => {
+    if (editingId) return;
+    resetMarksForCourse(selectedCourse);
+  }, [selectedCourse, editingId]);
+
+  const startEdit = (result) => {
+    const courseId = typeof result.course === 'object' ? result.course._id : result.course;
+    const course = courses.find((c) => c._id === courseId);
+    const nextMarks = {};
+    (course?.students || []).forEach((s) => {
+      nextMarks[s._id || s] = '';
+    });
+    (result.entries || []).forEach((entry) => {
+      const sid = typeof entry.student === 'object' ? entry.student._id : entry.student;
+      if (sid) nextMarks[sid] = entry.marks;
+    });
+
+    setEditingId(result._id);
+    setSelectedCourse(courseId);
+    setExamName(result.examName);
+    setMaxMarks(result.maxMarks);
+    setMarksMap(nextMarks);
+    setErrors({});
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const cancelEdit = () => {
+    setEditingId(null);
+    setExamName('');
+    setMaxMarks(100);
+    setErrors({});
+    resetMarksForCourse(selectedCourse);
+  };
 
   const handleSave = async (e, publishNow = false) => {
     e.preventDefault();
@@ -68,16 +105,33 @@ export default function ExamResults() {
         student: s._id || s,
         marks: Number(marksMap[s._id || s] || 0),
       }));
-      await api.post('/results', {
-        courseId: selectedCourse,
-        examName: examName.trim(),
-        maxMarks: Number(maxMarks),
-        entries,
-        published: publishNow,
-      });
+
+      if (editingId) {
+        await api.put(`/results/${editingId}`, {
+          examName: examName.trim(),
+          maxMarks: Number(maxMarks),
+          entries,
+        });
+        if (publishNow) {
+          await api.patch(`/results/${editingId}/publish`, { published: true });
+        }
+        setEditingId(null);
+        setMaxMarks(100);
+        toast(publishNow ? 'Draft updated & published!' : 'Draft updated!', 'success');
+      } else {
+        await api.post('/results', {
+          courseId: selectedCourse,
+          examName: examName.trim(),
+          maxMarks: Number(maxMarks),
+          entries,
+          published: publishNow,
+        });
+        toast(publishNow ? 'Results saved & published!' : 'Results saved as draft!', 'success');
+      }
+
       await fetchAll();
       setExamName('');
-      toast(publishNow ? 'Results saved & published!' : 'Results saved as draft!', 'success');
+      resetMarksForCourse(selectedCourse);
     } catch (err) {
       toast(err.response?.data?.message || 'Failed to save results.', 'danger');
     } finally {
@@ -101,14 +155,14 @@ export default function ExamResults() {
     <div className="page-container">
       <div className="page-header">
         <div>
-          <h1 className="page-title">🏆 Exam Results</h1>
+          <h1 className="page-title"><Trophy size={24} /> Exam Results</h1>
           <p className="page-subtitle">Enter student marks and publish exam results</p>
         </div>
       </div>
 
       <div className="card" style={{ marginBottom: '1.5rem' }}>
         <div className="card-header">
-          <h2 className="card-title">Enter Marks</h2>
+          <h2 className="card-title">{editingId ? 'Edit Draft Results' : 'Enter Marks'}</h2>
         </div>
         <form onSubmit={(e) => handleSave(e, false)}>
           <div className="form-row">
@@ -117,6 +171,7 @@ export default function ExamResults() {
               <select
                 className={`form-control${errors.course ? ' is-invalid' : ''}`}
                 value={selectedCourse}
+                disabled={Boolean(editingId)}
                 onChange={(e) => { setSelectedCourse(e.target.value); setErrors((er) => ({ ...er, course: '' })); }}
               >
                 <option value="">— Select Course —</option>
@@ -188,7 +243,7 @@ export default function ExamResults() {
 
           <div style={{ display: 'flex', gap: '0.75rem' }}>
             <button type="submit" className="btn btn-secondary" disabled={saving || enrolledStudents.length === 0}>
-              Save Draft
+              {editingId ? 'Update Draft' : 'Save Draft'}
             </button>
             <button
               type="button"
@@ -196,8 +251,13 @@ export default function ExamResults() {
               disabled={saving || enrolledStudents.length === 0}
               onClick={(e) => handleSave(e, true)}
             >
-              Save & Publish
+              {editingId ? 'Update & Publish' : 'Save & Publish'}
             </button>
+            {editingId && (
+              <button type="button" className="btn btn-secondary" disabled={saving} onClick={cancelEdit}>
+                Cancel
+              </button>
+            )}
           </div>
         </form>
       </div>
@@ -209,7 +269,7 @@ export default function ExamResults() {
         </div>
         {results.length === 0 ? (
           <div className="empty-state">
-            <div className="empty-state-icon">🏆</div>
+            <div className="empty-state-icon"><Trophy size={36} /></div>
             <h3>No results recorded yet</h3>
           </div>
         ) : (
@@ -238,12 +298,23 @@ export default function ExamResults() {
                       </span>
                     </td>
                     <td>
-                      <button
-                        className={`btn btn-sm ${r.published ? 'btn-secondary' : 'btn-success'}`}
-                        onClick={() => togglePublish(r)}
-                      >
-                        {r.published ? 'Unpublish' : 'Publish'}
-                      </button>
+                      <div style={{ display: 'flex', gap: '0.5rem' }}>
+                        {!r.published && (
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-secondary"
+                            onClick={() => startEdit(r)}
+                          >
+                            Edit
+                          </button>
+                        )}
+                        <button
+                          className={`btn btn-sm ${r.published ? 'btn-secondary' : 'btn-success'}`}
+                          onClick={() => togglePublish(r)}
+                        >
+                          {r.published ? 'Unpublish' : 'Publish'}
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}

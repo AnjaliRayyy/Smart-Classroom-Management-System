@@ -3,6 +3,8 @@ const { body } = require('express-validator');
 const {
   listUsers,
   approveUser,
+  updateUser,
+  resetUserPassword,
   enrollStudent,
   unenrollStudent,
   deleteUser,
@@ -17,8 +19,29 @@ router.use(authenticate, authorize('admin'));
 // GET /api/users
 router.get('/', listUsers);
 
-// PATCH /api/users/:id/approve
+// PATCH /api/users/:id/approve  (approve or revoke approval for teacher/student)
 router.patch('/:id/approve', approveUser);
+
+// PUT /api/users/:id  (edit user details)
+router.put(
+  '/:id',
+  [
+    body('name').optional().trim().notEmpty().withMessage('Name cannot be empty'),
+    body('email').optional({ values: 'falsy' }).isEmail().withMessage('Valid email is required').normalizeEmail(),
+    body('rollNumber').optional({ values: 'falsy' }).trim().isLength({ min: 2 }).withMessage('Roll number must be at least 2 characters'),
+    body('phone').optional({ values: 'falsy' }).trim().isLength({ min: 7, max: 20 }).withMessage('Enter a valid contact number'),
+    body('registrationYear').optional({ values: 'falsy' }).isInt({ min: 1990, max: 2100 }).withMessage('Enter a valid registration year'),
+    body('role').optional().isIn(['admin', 'teacher', 'student']).withMessage('Invalid role'),
+  ],
+  updateUser
+);
+
+// PATCH /api/users/:id/reset-password
+router.patch(
+  '/:id/reset-password',
+  [body('newPassword').isLength({ min: 6 }).withMessage('New password must be at least 6 characters')],
+  resetUserPassword
+);
 
 // POST /api/users/enroll
 router.post(

@@ -10,6 +10,7 @@ import { ToastContainer } from './components/Alert';
 // Auth pages
 import Login from './pages/auth/Login';
 import Register from './pages/auth/Register';
+import Profile from './pages/common/Profile';
 
 // Admin pages
 import AdminDashboard from './pages/admin/Dashboard';
@@ -107,6 +108,7 @@ export default function App() {
                     <Route path="courses" element={<CourseManagement />} />
                     <Route path="classrooms" element={<ClassroomManagement />} />
                     <Route path="timetable" element={<TimetableManagement />} />
+                    <Route path="profile" element={<Profile />} />
                     <Route path="*" element={<Navigate to="/admin" replace />} />
                   </Routes>
                 </AppLayout>
@@ -131,6 +133,7 @@ export default function App() {
                     <Route path="assignments" element={<TeacherAssignments />} />
                     <Route path="results" element={<ExamResults />} />
                     <Route path="booking" element={<RoomBooking />} />
+                    <Route path="profile" element={<Profile />} />
                     <Route path="*" element={<Navigate to="/teacher" replace />} />
                   </Routes>
                 </AppLayout>
@@ -154,6 +157,7 @@ export default function App() {
                     <Route path="announcements" element={<StudentAnnouncements />} />
                     <Route path="assignments" element={<StudentAssignments />} />
                     <Route path="results" element={<StudentResults />} />
+                    <Route path="profile" element={<Profile />} />
                     <Route path="*" element={<Navigate to="/student" replace />} />
                   </Routes>
                 </AppLayout>
