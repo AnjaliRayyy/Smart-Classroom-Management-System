@@ -1,6 +1,7 @@
 const { validationResult } = require('express-validator');
 const Assignment = require('../models/Assignment');
 const Course = require('../models/Course');
+const { createAutoAnnouncement } = require('../utils/autoAnnounce');
 
 // ─── POST /api/assignments  (teacher) ─────────────────────────────────────────
 const createAssignment = async (req, res, next) => {
@@ -27,6 +28,13 @@ const createAssignment = async (req, res, next) => {
       dueDate: new Date(dueDate),
       maxMarks,
       createdBy: req.user._id,
+    });
+
+    await createAutoAnnouncement({
+      title: `New Assignment: ${assignment.title}`,
+      message: `A new assignment "${assignment.title}" has been posted for ${course.code} — ${course.name}. Due: ${new Date(dueDate).toLocaleDateString()} (Max Marks: ${maxMarks}).${description ? ` ${description}` : ''}`,
+      postedBy: req.user._id,
+      course: courseId,
     });
 
     return res.status(201).json({ success: true, message: 'Assignment created.', data: assignment });

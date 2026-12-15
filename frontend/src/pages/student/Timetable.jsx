@@ -11,13 +11,22 @@ const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'
  */
 export default function StudentTimetable() {
   const [entries, setEntries] = useState([]);
+  const [extraClasses, setExtraClasses] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchTimetable = async () => {
       try {
-        const { data } = await api.get('/timetable');
-        setEntries(data.data || []);
+        const [tRes, bRes] = await Promise.all([
+          api.get('/timetable'),
+          api.get('/bookings').catch(() => ({ data: { data: [] } })),
+        ]);
+        setEntries(tRes.data.data || []);
+        const todayStr = new Date().toISOString().slice(0, 10);
+        const upcoming = (bRes.data.data || []).filter(
+          (b) => new Date(b.date).toISOString().slice(0, 10) >= todayStr
+        );
+        setExtraClasses(upcoming);
       } catch {
         toast('Failed to load timetable.', 'danger');
       } finally {
@@ -85,6 +94,41 @@ export default function StudentTimetable() {
           ))}
         </div>
       )}
+
+      {/* Upcoming Extra Classes */}
+      <div className="card" style={{ marginTop: '1.5rem' }}>
+        <div className="card-header">
+          <h2 className="card-title"><Calendar size={18} /> Upcoming Extra Classes ({extraClasses.length})</h2>
+        </div>
+        {extraClasses.length === 0 ? (
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>No extra classes scheduled.</p>
+        ) : (
+          <div className="table-wrapper">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Course</th>
+                  <th>Time</th>
+                  <th>Room</th>
+                  <th>Teacher</th>
+                </tr>
+              </thead>
+              <tbody>
+                {extraClasses.map((b) => (
+                  <tr key={b._id}>
+                    <td><strong>{new Date(b.date).toLocaleDateString()}</strong></td>
+                    <td><span className="badge badge-warning">{b.course?.code}</span> {b.course?.name}</td>
+                    <td>{b.startTime} – {b.endTime}</td>
+                    <td>{b.classroom?.roomNumber || 'TBA'}</td>
+                    <td>{b.teacher?.name || 'TBA'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

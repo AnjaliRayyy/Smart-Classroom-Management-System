@@ -2,6 +2,7 @@ const { validationResult } = require('express-validator');
 const Booking = require('../models/Booking');
 const Timetable = require('../models/Timetable');
 const Course = require('../models/Course');
+const { createAutoAnnouncement } = require('../utils/autoAnnounce');
 
 /**
  * Check whether two time ranges overlap.
@@ -86,6 +87,13 @@ const createBooking = async (req, res, next) => {
       { path: 'classroom', select: 'roomNumber capacity' },
     ]);
 
+    await createAutoAnnouncement({
+      title: `Extra Class Scheduled: ${course.code}`,
+      message: `An extra class for ${course.code} — ${course.name} has been scheduled on ${bookingDate.toLocaleDateString()} from ${startTime} to ${endTime} in Room ${populated.classroom?.roomNumber || 'TBA'}.`,
+      postedBy: req.user._id,
+      course: courseId,
+    });
+
     return res.status(201).json({ success: true, message: 'Classroom booked for extra class.', data: populated });
   } catch (err) {
     next(err);
@@ -95,7 +103,13 @@ const createBooking = async (req, res, next) => {
 // ─── GET /api/bookings ────────────────────────────────────────────────────────
 const getBookings = async (req, res, next) => {
   try {
-    const filter = req.user.role === 'teacher' ? { teacher: req.user._id } : {};
+    let filter = {};
+    if (req.user.role === 'teacher') {
+      filter.teacher = req.user._id;
+    } else if (req.user.role === 'student') {
+      const enrolledCourses = await Course.find({ students: req.user._id }).select('_id');
+      filter.course = { $in: enrolledCourses.map((c) => c._id) };
+    }
 
     const bookings = await Booking.find(filter)
       .populate('course', 'code name')

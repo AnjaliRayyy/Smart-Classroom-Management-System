@@ -13,6 +13,7 @@ const EMPTY_FORM = { course: '', teacher: '', classroom: '', day: 'Monday', star
  */
 export default function TimetableManagement() {
   const [entries, setEntries] = useState([]);
+  const [extraBookings, setExtraBookings] = useState([]);
   const [courses, setCourses] = useState([]);
   const [teachers, setTeachers] = useState([]);
   const [classrooms, setClassrooms] = useState([]);
@@ -28,13 +29,15 @@ export default function TimetableManagement() {
 
   const fetchAll = async () => {
     try {
-      const [tRes, cRes, uRes, rRes] = await Promise.all([
+      const [tRes, bRes, cRes, uRes, rRes] = await Promise.all([
         api.get('/timetable'),
+        api.get('/bookings').catch(() => ({ data: { data: [] } })),
         api.get('/courses'),
         api.get('/users'),
         api.get('/classrooms'),
       ]);
       setEntries(tRes.data.data || []);
+      setExtraBookings(bRes.data.data || []);
       setCourses(cRes.data.data || []);
       setTeachers((uRes.data.data || []).filter((u) => u.role === 'teacher' && u.isApproved));
       setClassrooms(rRes.data.data || []);
@@ -315,6 +318,41 @@ export default function TimetableManagement() {
           </div>
         </div>
       )}
+
+      {/* Extra Class Bookings */}
+      <div className="card" style={{ marginTop: '1.5rem' }}>
+        <div className="card-header">
+          <h2 className="card-title"><Calendar size={18} /> Extra Class Bookings ({extraBookings.length})</h2>
+        </div>
+        {extraBookings.length === 0 ? (
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>No extra classes booked.</p>
+        ) : (
+          <div className="table-wrapper">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Course</th>
+                  <th>Teacher</th>
+                  <th>Room</th>
+                  <th>Time</th>
+                </tr>
+              </thead>
+              <tbody>
+                {extraBookings.map((b) => (
+                  <tr key={b._id}>
+                    <td><strong>{new Date(b.date).toLocaleDateString()}</strong></td>
+                    <td><span className="badge badge-warning">{b.course?.code}</span> {b.course?.name}</td>
+                    <td>{b.teacher?.name || 'TBA'}</td>
+                    <td>{b.classroom?.roomNumber || 'TBA'}</td>
+                    <td>{b.startTime} – {b.endTime}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
 
       <Modal
         isOpen={!!deleteTarget}

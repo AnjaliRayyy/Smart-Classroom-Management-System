@@ -17,6 +17,88 @@ const listUsers = async (req, res, next) => {
   }
 };
 
+// ─── POST /api/users  (admin only) ───────────────────────────────────────────
+const createUser = async (req, res, next) => {
+  try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({ success: false, message: errors.array()[0].msg, data: null });
+    }
+
+    const {
+      name,
+      email,
+      rollNumber,
+      password,
+      role,
+      phone,
+      department,
+      registrationYear,
+      academicSession,
+      semester,
+      employeeId,
+      designation,
+      qualification,
+      isApproved,
+    } = req.body;
+
+    const normalizedEmail = email ? email.trim().toLowerCase() : undefined;
+    const normalizedRoll = rollNumber ? rollNumber.trim().toUpperCase() : undefined;
+
+    if (role === 'student' && !normalizedRoll) {
+      return res.status(400).json({
+        success: false,
+        message: 'University roll number is required for students.',
+        data: null,
+      });
+    }
+
+    if (!normalizedEmail && !normalizedRoll) {
+      return res.status(400).json({
+        success: false,
+        message: 'Either email or university roll number is required.',
+        data: null,
+      });
+    }
+
+    if (normalizedEmail) {
+      const existingEmail = await User.findOne({ email: normalizedEmail });
+      if (existingEmail) {
+        return res.status(409).json({ success: false, message: 'Email is already registered.', data: null });
+      }
+    }
+
+    if (normalizedRoll) {
+      const existingRoll = await User.findOne({ rollNumber: normalizedRoll });
+      if (existingRoll) {
+        return res.status(409).json({ success: false, message: 'University roll number is already registered.', data: null });
+      }
+    }
+
+    const user = await User.create({
+      name: name.trim(),
+      ...(normalizedEmail ? { email: normalizedEmail } : {}),
+      ...(normalizedRoll ? { rollNumber: normalizedRoll } : {}),
+      password,
+      role,
+      isApproved: isApproved !== undefined ? Boolean(isApproved) : true,
+      ...(phone ? { phone: phone.trim() } : {}),
+      ...(department ? { department: department.trim() } : {}),
+      ...(role === 'student' && registrationYear ? { registrationYear: Number(registrationYear) } : {}),
+      ...(role === 'student' && academicSession ? { academicSession: academicSession.trim() } : {}),
+      ...(role === 'student' && semester ? { semester: semester.trim() } : {}),
+      ...(role === 'teacher' && employeeId ? { employeeId: employeeId.trim().toUpperCase() } : {}),
+      ...(role === 'teacher' && designation ? { designation: designation.trim() } : {}),
+      ...(role === 'teacher' && qualification ? { qualification: qualification.trim() } : {}),
+    });
+
+    const created = await User.findById(user._id).select('-password');
+    return res.status(201).json({ success: true, message: 'User created successfully.', data: created });
+  } catch (err) {
+    next(err);
+  }
+};
+
 // ─── PATCH /api/users/:id/approve  (admin only) ───────────────────────────────
 const approveUser = async (req, res, next) => {
   try {
@@ -232,6 +314,7 @@ const deleteUser = async (req, res, next) => {
 
 module.exports = {
   listUsers,
+  createUser,
   approveUser,
   updateUser,
   resetUserPassword,

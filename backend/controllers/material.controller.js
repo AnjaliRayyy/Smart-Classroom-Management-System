@@ -3,6 +3,7 @@ const path = require('path');
 const fs = require('fs');
 const Material = require('../models/Material');
 const Course = require('../models/Course');
+const { createAutoAnnouncement } = require('../utils/autoAnnounce');
 const {
   cloudinary,
   isCloudinaryConfigured,
@@ -56,6 +57,13 @@ const uploadMaterial = async (req, res, next) => {
       fileSize: req.file.size,
       originalName: req.file.originalname,
       uploadedBy: req.user._id,
+    });
+
+    await createAutoAnnouncement({
+      title: `New Study Material: ${title}`,
+      message: `New study material "${title}" (${req.file.originalname}) has been uploaded for ${course.code} — ${course.name}.`,
+      postedBy: req.user._id,
+      course: courseId,
     });
 
     return res.status(201).json({ success: true, message: 'Material uploaded.', data: material });

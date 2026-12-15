@@ -15,6 +15,7 @@ export default function TeacherDashboard() {
   const { user } = useAuth();
   const [courses, setCourses] = useState([]);
   const [todayClasses, setTodayClasses] = useState([]);
+  const [extraClasses, setExtraClasses] = useState([]);
   const [announcements, setAnnouncements] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -22,9 +23,10 @@ export default function TeacherDashboard() {
   useEffect(() => {
     const fetchAll = async () => {
       try {
-        const [cRes, tRes, aRes] = await Promise.all([
+        const [cRes, tRes, bRes, aRes] = await Promise.all([
           api.get('/courses'),
           api.get('/timetable'),
+          api.get('/bookings').catch(() => ({ data: { data: [] } })),
           api.get('/announcements'),
         ]);
         const myId = user?.id || user?._id;
@@ -38,6 +40,11 @@ export default function TeacherDashboard() {
           .filter((slot) => (slot.teacher?._id || slot.teacher) === myId && slot.day === todayName)
           .sort((a, b) => a.startTime.localeCompare(b.startTime));
         setTodayClasses(myTimetable);
+
+        const todayStr = new Date().toISOString().slice(0, 10);
+        setExtraClasses(
+          (bRes.data.data || []).filter((b) => new Date(b.date).toISOString().slice(0, 10) >= todayStr)
+        );
 
         setAnnouncements((aRes.data.data || []).slice(0, 5));
       } catch {
@@ -138,6 +145,31 @@ export default function TeacherDashboard() {
             </div>
           )}
         </div>
+      </div>
+
+      {/* Upcoming Extra Classes */}
+      <div className="card" style={{ marginTop: '1.5rem' }}>
+        <div className="card-header">
+          <h2 className="card-title"><Calendar size={18} /> Upcoming Extra Classes ({extraClasses.length})</h2>
+          <Link to="/teacher/booking" className="btn btn-secondary btn-sm">Manage Bookings</Link>
+        </div>
+        {extraClasses.length === 0 ? (
+          <p style={{ color: 'var(--text-muted)' }}>No upcoming extra classes booked.</p>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+            {extraClasses.map((b) => (
+              <div key={b._id} style={{ padding: '0.75rem', borderRadius: '8px', background: 'var(--table-stripe)', border: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+                <div>
+                  <strong>{b.course?.code} — {b.course?.name}</strong>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                    {new Date(b.date).toLocaleDateString()} · Room {b.classroom?.roomNumber || 'TBA'}
+                  </div>
+                </div>
+                <span className="badge badge-warning">{b.startTime} – {b.endTime}</span>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Recent Announcements */}

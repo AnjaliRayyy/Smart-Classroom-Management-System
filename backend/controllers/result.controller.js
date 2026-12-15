@@ -1,6 +1,7 @@
 const { validationResult } = require('express-validator');
 const Result = require('../models/Result');
 const Course = require('../models/Course');
+const { createAutoAnnouncement } = require('../utils/autoAnnounce');
 
 // ─── POST /api/results  (teacher) ────────────────────────────────────────────
 const createResult = async (req, res, next) => {
@@ -40,6 +41,15 @@ const createResult = async (req, res, next) => {
       createdBy: req.user._id,
     });
 
+    if (result.published) {
+      await createAutoAnnouncement({
+        title: `Exam Results Published: ${result.examName}`,
+        message: `Results for "${result.examName}" (${course.code} — ${course.name}, Max Marks: ${result.maxMarks}) have been published.`,
+        postedBy: req.user._id,
+        course: courseId,
+      });
+    }
+
     return res.status(201).json({ success: true, message: 'Results created.', data: result });
   } catch (err) {
     next(err);
@@ -62,6 +72,16 @@ const publishResult = async (req, res, next) => {
       { path: 'course', select: 'code name' },
       { path: 'entries.student', select: 'name email rollNumber' },
     ]);
+
+    if (result.published) {
+      await createAutoAnnouncement({
+        title: `Exam Results Published: ${result.examName}`,
+        message: `Results for "${result.examName}" (${result.course?.code || ''} — ${result.course?.name || ''}, Max Marks: ${result.maxMarks}) have been published.`,
+        postedBy: req.user._id,
+        course: result.course?._id || result.course,
+      });
+    }
+
     return res.json({
       success: true,
       message: result.published ? 'Results published.' : 'Results unpublished.',
