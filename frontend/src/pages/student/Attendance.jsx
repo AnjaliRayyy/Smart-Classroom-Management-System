@@ -33,6 +33,12 @@ export default function StudentAttendance() {
   if (loading) return <LoadingSpinner message="Loading attendance..." />;
 
   const activeItem = summary.find((s) => (s.course?._id || s.courseId) === selectedCourse);
+  const totalAttended = summary.reduce((sum, item) => sum + (item.present || 0), 0);
+  const totalHeld = summary.reduce((sum, item) => sum + (item.total || 0), 0);
+  const overallPct = totalHeld > 0 ? (totalAttended / totalHeld) * 100 : 0;
+  const overallThreshold = summary[0]?.threshold ?? 75;
+  const overallLow = totalHeld > 0 && overallPct < overallThreshold;
+  const overallBarClass = overallPct >= overallThreshold ? 'high' : overallPct >= Math.max(0, overallThreshold - 15) ? 'medium' : 'low';
 
   return (
     <div className="page-container">
@@ -52,6 +58,31 @@ export default function StudentAttendance() {
         </div>
       ) : (
         <>
+          {/* Overall Attendance Summary */}
+          <div className="card" style={{ marginBottom: '1.5rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem', flexWrap: 'wrap', gap: '0.5rem' }}>
+              <div>
+                <h2 className="card-title" style={{ marginBottom: '0.15rem' }}>Overall Attendance (All Subjects)</h2>
+                <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+                  Attended <strong>{totalAttended}</strong> out of <strong>{totalHeld}</strong> total classes across {summary.length} course(s)
+                </span>
+              </div>
+              <span className={`badge ${totalHeld === 0 ? 'badge-secondary' : overallLow ? 'badge-danger' : 'badge-success'}`} style={{ fontSize: '0.95rem', padding: '0.35rem 0.75rem' }}>
+                {overallPct.toFixed(1)}%
+              </span>
+            </div>
+            <div className="attendance-bar">
+              <div className={`attendance-bar-fill ${overallBarClass}`} style={{ width: `${Math.min(100, overallPct)}%` }} />
+            </div>
+            {overallLow && (
+              <div style={{ fontSize: '0.8rem', color: 'var(--danger)', marginTop: '0.5rem', fontWeight: 600 }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
+                  <AlertTriangle size={14} /> Overall attendance is below the {overallThreshold}% requirement
+                </span>
+              </div>
+            )}
+          </div>
+
           <div className="grid-auto" style={{ marginBottom: '1.5rem' }}>
             {summary.map((item) => {
               const cid = item.course?._id || item.courseId;

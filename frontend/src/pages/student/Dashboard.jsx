@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { BookOpen, AlertTriangle, Megaphone } from 'lucide-react';
+import { BookOpen, AlertTriangle, Megaphone, BarChart3 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import api from '../../api/axios';
 import { useAuth } from '../../context/AuthContext';
@@ -47,6 +47,12 @@ export default function StudentDashboard() {
     (a) => a.total > 0 && (a.lowAttendance ?? a.percentage < (a.threshold ?? 75))
   );
 
+  const totalAttended = attendanceSummary.reduce((sum, a) => sum + (a.present || 0), 0);
+  const totalHeld = attendanceSummary.reduce((sum, a) => sum + (a.total || 0), 0);
+  const overallPct = totalHeld > 0 ? ((totalAttended / totalHeld) * 100).toFixed(1) : '0.0';
+  const threshold = attendanceSummary[0]?.threshold ?? 75;
+  const overallLow = totalHeld > 0 && Number(overallPct) < threshold;
+
   return (
     <div className="page-container">
       <div className="page-header">
@@ -75,6 +81,23 @@ export default function StudentDashboard() {
           <div className="stat-icon"><BookOpen size={24} /></div>
           <div className="stat-value">{courses.length}</div>
           <div className="stat-label">Enrolled Courses</div>
+        </div>
+        <div className="stat-card">
+          <div
+            className="stat-icon"
+            style={{ color: totalHeld === 0 ? 'var(--primary)' : overallLow ? 'var(--danger)' : 'var(--success)' }}
+          >
+            <BarChart3 size={24} />
+          </div>
+          <div
+            className="stat-value"
+            style={{ color: totalHeld === 0 ? undefined : overallLow ? 'var(--danger)' : 'var(--success)' }}
+          >
+            {overallPct}%
+          </div>
+          <div className="stat-label">
+            Overall Attendance ({totalAttended} / {totalHeld} classes)
+          </div>
         </div>
         <div className="stat-card">
           <div className="stat-icon" style={{ color: lowAttendance.length > 0 ? 'var(--danger)' : 'var(--success)' }}><AlertTriangle size={24} /></div>
