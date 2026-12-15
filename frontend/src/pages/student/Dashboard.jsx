@@ -95,8 +95,9 @@ export default function StudentDashboard() {
           >
             {overallPct}%
           </div>
-          <div className="stat-label">
-            Overall Attendance ({totalAttended} / {totalHeld} classes)
+          <div className="stat-label">Overall Attendance</div>
+          <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>
+            {totalAttended} / {totalHeld} classes
           </div>
         </div>
         <div className="stat-card">

@@ -60,12 +60,12 @@ export default function StudentAttendance() {
         <>
           {/* Overall Attendance Summary */}
           <div className="card" style={{ marginBottom: '1.5rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem', flexWrap: 'wrap', gap: '0.5rem' }}>
-              <div>
-                <h2 className="card-title" style={{ marginBottom: '0.15rem' }}>Overall Attendance (All Subjects)</h2>
-                <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem', flexWrap: 'wrap', gap: '0.75rem' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.2rem' }}>
+                <h2 className="card-title" style={{ margin: 0 }}>Overall Attendance (All Subjects)</h2>
+                <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', margin: 0 }}>
                   Attended <strong>{totalAttended}</strong> out of <strong>{totalHeld}</strong> total classes across {summary.length} course(s)
-                </span>
+                </p>
               </div>
               <span className={`badge ${totalHeld === 0 ? 'badge-secondary' : overallLow ? 'badge-danger' : 'badge-success'}`} style={{ fontSize: '0.95rem', padding: '0.35rem 0.75rem' }}>
                 {overallPct.toFixed(1)}%
