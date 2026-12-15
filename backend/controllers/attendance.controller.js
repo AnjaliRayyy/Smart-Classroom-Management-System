@@ -3,6 +3,7 @@ const Attendance = require('../models/Attendance');
 const Timetable = require('../models/Timetable');
 const Booking = require('../models/Booking');
 const Course = require('../models/Course');
+const { getAttendanceThreshold } = require('../models/Settings');
 
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -168,17 +169,18 @@ const getCourseAttendance = async (req, res, next) => {
       }
     }
 
-    // Calculate percentages
+    // Calculate percentages against configured threshold
+    const threshold = await getAttendanceThreshold();
     for (const sid of Object.keys(studentSummary)) {
       const s = studentSummary[sid];
       s.percentage = totalSessions > 0 ? parseFloat(((s.present / totalSessions) * 100).toFixed(2)) : 0;
-      s.lowAttendance = s.percentage < 75;
+      s.lowAttendance = totalSessions > 0 && s.percentage < threshold;
     }
 
     return res.json({
       success: true,
       message: 'Course attendance fetched.',
-      data: { sessions, studentSummary: Object.values(studentSummary) },
+      data: { sessions, studentSummary: Object.values(studentSummary), threshold },
     });
   } catch (err) {
     next(err);
@@ -190,6 +192,7 @@ const getMyAttendance = async (req, res, next) => {
   try {
     const studentId = req.user._id;
 
+    const threshold = await getAttendanceThreshold();
     const courses = await Course.find({ students: studentId }).select('_id code name');
 
     const result = [];
@@ -218,7 +221,8 @@ const getMyAttendance = async (req, res, next) => {
         present,
         total: totalSessions,
         percentage,
-        lowAttendance: percentage < 75,
+        threshold,
+        lowAttendance: totalSessions > 0 && percentage < threshold,
         sessions: sessionHistory,
       });
     }

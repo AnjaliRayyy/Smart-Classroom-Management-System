@@ -56,8 +56,9 @@ export default function StudentAttendance() {
             {summary.map((item) => {
               const cid = item.course?._id || item.courseId;
               const pct = item.percentage ?? 0;
-              const isLow = item.total > 0 && pct < 75;
-              const barClass = pct >= 75 ? 'high' : pct >= 60 ? 'medium' : 'low';
+              const threshold = item.threshold ?? 75;
+              const isLow = item.lowAttendance ?? (item.total > 0 && pct < threshold);
+              const barClass = pct >= threshold ? 'high' : pct >= Math.max(0, threshold - 15) ? 'medium' : 'low';
               return (
                 <div
                   key={cid}
@@ -84,7 +85,7 @@ export default function StudentAttendance() {
                   {isLow && (
                     <div style={{ fontSize: '0.75rem', color: 'var(--danger)', marginTop: '0.25rem', fontWeight: 600 }}>
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
-                      <AlertTriangle size={14} /> Below 75% requirement
+                      <AlertTriangle size={14} /> Below {threshold}% requirement
                     </span>
                     </div>
                   )}

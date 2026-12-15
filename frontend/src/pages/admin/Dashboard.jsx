@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Users, GraduationCap, BookOpen, Building2, Clock, CheckCircle2 } from 'lucide-react';
+import { Users, GraduationCap, BookOpen, Building2, Clock, CheckCircle2, SlidersHorizontal } from 'lucide-react';
 import api from '../../api/axios';
 import LoadingSpinner from '../../components/LoadingSpinner';
 import Alert from '../../components/Alert';
@@ -12,20 +12,24 @@ import { Link } from 'react-router-dom';
 export default function AdminDashboard() {
   const [stats, setStats] = useState(null);
   const [pending, setPending] = useState([]);
+  const [threshold, setThreshold] = useState(75);
+  const [savingThreshold, setSavingThreshold] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   const fetchData = async () => {
     try {
-      const [uRes, cRes, rRes] = await Promise.all([
+      const [uRes, cRes, rRes, sRes] = await Promise.all([
         api.get('/users'),
         api.get('/courses'),
         api.get('/classrooms'),
+        api.get('/settings').catch(() => ({ data: { data: { attendanceThreshold: 75 } } })),
       ]);
       const users = uRes.data.data || [];
       const courses = cRes.data.data || [];
       const classrooms = rRes.data.data || [];
       const pendingTeachers = users.filter((u) => u.role === 'teacher' && !u.isApproved);
+      setThreshold(sRes.data?.data?.attendanceThreshold ?? 75);
       setStats({
         students: users.filter((u) => u.role === 'student').length,
         teachers: users.filter((u) => u.role === 'teacher' && u.isApproved).length,
@@ -51,6 +55,25 @@ export default function AdminDashboard() {
       setStats((s) => s ? { ...s, pendingTeachers: (s.pendingTeachers || 1) - 1, teachers: (s.teachers || 0) + 1 } : s);
     } catch {
       toast('Approval failed.', 'danger');
+    }
+  };
+
+  const handleThresholdSave = async (e) => {
+    e.preventDefault();
+    const val = Number(threshold);
+    if (Number.isNaN(val) || val < 0 || val > 100) {
+      toast('Threshold must be between 0 and 100.', 'danger');
+      return;
+    }
+    setSavingThreshold(true);
+    try {
+      const { data } = await api.put('/settings', { attendanceThreshold: val });
+      setThreshold(data.data.attendanceThreshold);
+      toast(data.message || `Threshold updated to ${val}%`, 'success');
+    } catch (err) {
+      toast(err.response?.data?.message || 'Failed to update threshold.', 'danger');
+    } finally {
+      setSavingThreshold(false);
     }
   };
 
@@ -85,10 +108,41 @@ export default function AdminDashboard() {
         </div>
       )}
 
+      {/* Attendance Threshold Setting */}
+      <div className="card" style={{ marginBottom: '1.5rem' }}>
+        <div className="card-header">
+          <h2 className="card-title"><SlidersHorizontal size={18} /> Attendance Threshold Policy</h2>
+          <span className="badge badge-primary">Current: {threshold}%</span>
+        </div>
+        <form onSubmit={handleThresholdSave} style={{ display: 'flex', alignItems: 'flex-end', gap: '1rem', flexWrap: 'wrap' }}>
+          <div className="form-group" style={{ marginBottom: 0, maxWidth: 260 }}>
+            <label className="form-label" htmlFor="attendance-threshold">
+              Minimum Required Attendance (%)
+            </label>
+            <input
+              id="attendance-threshold"
+              type="number"
+              min="0"
+              max="100"
+              step="1"
+              className="form-control"
+              value={threshold}
+              onChange={(e) => setThreshold(e.target.value)}
+            />
+          </div>
+          <button type="submit" className="btn btn-primary" disabled={savingThreshold}>
+            {savingThreshold ? 'Saving...' : 'Save Threshold'}
+          </button>
+          <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+            Students below {threshold}% receive automatic low-attendance alerts.
+          </span>
+        </form>
+      </div>
+
       {/* Pending Teachers */}
       <div className="card">
         <div className="card-header">
-          <h2 className="card-title">⏳ Pending Teacher Approvals</h2>
+          <h2 className="card-title"><Clock size={18} /> Pending Teacher Approvals</h2>
           <Link to="/admin/users" className="btn btn-secondary btn-sm">View All Users</Link>
         </div>
         {pending.length === 0 ? (

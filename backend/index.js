@@ -15,6 +15,7 @@ const announcementRoutes = require('./routes/announcement.routes');
 const assignmentRoutes = require('./routes/assignment.routes');
 const resultRoutes = require('./routes/result.routes');
 const bookingRoutes = require('./routes/booking.routes');
+const settingsRoutes = require('./routes/settings.routes');
 
 const errorHandler = require('./middleware/errorHandler');
 
@@ -59,6 +60,7 @@ app.use('/api/announcements', announcementRoutes);
 app.use('/api/assignments', assignmentRoutes);
 app.use('/api/results', resultRoutes);
 app.use('/api/bookings', bookingRoutes);
+app.use('/api/settings', settingsRoutes);
 
 // Health check
 app.get('/api/health', (req, res) => {

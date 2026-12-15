@@ -43,7 +43,9 @@ export default function StudentDashboard() {
 
   if (loading) return <LoadingSpinner message="Loading dashboard..." />;
 
-  const lowAttendance = attendanceSummary.filter((a) => a.total > 0 && a.percentage < 75);
+  const lowAttendance = attendanceSummary.filter(
+    (a) => a.total > 0 && (a.lowAttendance ?? a.percentage < (a.threshold ?? 75))
+  );
 
   return (
     <div className="page-container">
@@ -64,7 +66,7 @@ export default function StudentDashboard() {
         <Alert
           key={item.course?._id || item.courseId}
           type="warning"
-          message={`Low attendance alert in ${item.course?.code || ''} ${item.course?.name || ''}: ${item.percentage.toFixed(1)}% (below 75% threshold).`}
+          message={`Low attendance alert in ${item.course?.code || ''} ${item.course?.name || ''}: ${item.percentage.toFixed(1)}% (below ${item.threshold ?? 75}% threshold).`}
         />
       ))}
 
