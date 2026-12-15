@@ -1,19 +1,30 @@
 import React, { useEffect, useState } from 'react';
-import { CheckSquare, Users } from 'lucide-react';
+import { CheckSquare, Users, Calendar } from 'lucide-react';
 import api from '../../api/axios';
 import { useAuth } from '../../context/AuthContext';
 import LoadingSpinner from '../../components/LoadingSpinner';
 import Alert, { toast } from '../../components/Alert';
 
+const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+function getLocalWeekday(dateStr) {
+  if (!dateStr) return '';
+  const [y, m, d] = dateStr.slice(0, 10).split('-').map(Number);
+  return DAY_NAMES[new Date(y, m - 1, d).getDay()];
+}
+
 /**
- * Teacher AttendanceMark — select course + timetable slot + date, mark P/A for enrolled students, submit.
+ * Teacher AttendanceMark — select course, regular timetable slot or extra booking, valid date, mark P/A.
  */
 export default function AttendanceMark() {
   const { user } = useAuth();
   const [courses, setCourses] = useState([]);
   const [timetableSlots, setTimetableSlots] = useState([]);
+  const [bookings, setBookings] = useState([]);
   const [selectedCourseId, setSelectedCourseId] = useState('');
+  const [sessionType, setSessionType] = useState('regular'); // 'regular' | 'extra'
   const [selectedSlotId, setSelectedSlotId] = useState('');
+  const [selectedBookingId, setSelectedBookingId] = useState('');
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [students, setStudents] = useState([]);
   const [records, setRecords] = useState({}); // { studentId: 'Present' | 'Absent' }
@@ -25,7 +36,11 @@ export default function AttendanceMark() {
     const fetchData = async () => {
       try {
         const myId = user?.id || user?._id;
-        const [cRes, tRes] = await Promise.all([api.get('/courses'), api.get('/timetable')]);
+        const [cRes, tRes, bRes] = await Promise.all([
+          api.get('/courses'),
+          api.get('/timetable'),
+          api.get('/bookings').catch(() => ({ data: { data: [] } })),
+        ]);
         const myCourses = (cRes.data.data || []).filter(
           (c) => (c.teacher?._id || c.teacher) === myId
         );
@@ -34,6 +49,7 @@ export default function AttendanceMark() {
         );
         setCourses(myCourses);
         setTimetableSlots(mySlots);
+        setBookings(bRes.data.data || []);
         if (myCourses.length > 0) {
           setSelectedCourseId(myCourses[0]._id);
         }
@@ -49,12 +65,16 @@ export default function AttendanceMark() {
   const courseSlots = timetableSlots.filter(
     (s) => (s.course?._id || s.course) === selectedCourseId
   );
+  const courseBookings = bookings.filter(
+    (b) => (b.course?._id || b.course) === selectedCourseId
+  );
 
   useEffect(() => {
     if (!selectedCourseId) {
       setStudents([]);
       setRecords({});
       setSelectedSlotId('');
+      setSelectedBookingId('');
       return;
     }
     const course = courses.find((c) => c._id === selectedCourseId);
@@ -70,7 +90,40 @@ export default function AttendanceMark() {
       (s) => (s.course?._id || s.course) === selectedCourseId
     );
     setSelectedSlotId(matchingSlots.length > 0 ? matchingSlots[0]._id : '');
-  }, [selectedCourseId, courses, timetableSlots]);
+
+    const matchingBookings = bookings.filter(
+      (b) => (b.course?._id || b.course) === selectedCourseId
+    );
+    setSelectedBookingId(matchingBookings.length > 0 ? matchingBookings[0]._id : '');
+  }, [selectedCourseId, courses, timetableSlots, bookings]);
+
+  // Auto-sync date when picking an extra-session booking
+  useEffect(() => {
+    if (sessionType === 'extra' && selectedBookingId) {
+      const b = courseBookings.find((item) => item._id === selectedBookingId);
+      if (b?.date) {
+        setDate(new Date(b.date).toISOString().slice(0, 10));
+      }
+    }
+  }, [sessionType, selectedBookingId]);
+
+  const selectedSlot = courseSlots.find((s) => s._id === selectedSlotId);
+  const selectedBooking = courseBookings.find((b) => b._id === selectedBookingId);
+  const selectedWeekday = getLocalWeekday(date);
+  const todayStr = new Date().toISOString().slice(0, 10);
+
+  // Compute live date validation message
+  let dateValidationError = '';
+  if (date > todayStr) {
+    dateValidationError = 'Cannot mark attendance for a future date.';
+  } else if (sessionType === 'regular' && selectedSlot && selectedWeekday !== selectedSlot.day) {
+    dateValidationError = `Selected date is ${selectedWeekday}, but this slot is scheduled on ${selectedSlot.day}. Pick a ${selectedSlot.day} or switch to Extra Session.`;
+  } else if (sessionType === 'extra' && selectedBooking) {
+    const bookingYmd = new Date(selectedBooking.date).toISOString().slice(0, 10);
+    if (date !== bookingYmd) {
+      dateValidationError = `This extra session is booked for ${bookingYmd}.`;
+    }
+  }
 
   const toggleStatus = (studentId, status) => {
     setRecords((prev) => ({ ...prev, [studentId]: status }));
@@ -91,23 +144,29 @@ export default function AttendanceMark() {
       setError('Please select a course.');
       return;
     }
-    if (!selectedSlotId) {
+    if (sessionType === 'regular' && !selectedSlotId) {
       setError('Please select a timetable slot for this course.');
+      return;
+    }
+    if (sessionType === 'extra' && !selectedBookingId) {
+      setError('Please select an extra classroom booking for this course.');
       return;
     }
     if (!date) {
       setError('Please select a date.');
       return;
     }
-    if (date > new Date().toISOString().slice(0, 10)) {
-      setError('Cannot mark attendance for a future date.');
+    if (dateValidationError) {
+      setError(dateValidationError);
       return;
     }
 
     setSubmitting(true);
     try {
       const payload = {
-        timetableSlotId: selectedSlotId,
+        ...(sessionType === 'regular'
+          ? { timetableSlotId: selectedSlotId }
+          : { bookingId: selectedBookingId }),
         sessionDate: date,
         records: Object.entries(records).map(([student, status]) => ({ student, status })),
       };
@@ -125,13 +184,14 @@ export default function AttendanceMark() {
   if (loading) return <LoadingSpinner message="Loading courses..." />;
 
   const presentCount = Object.values(records).filter((v) => v === 'Present').length;
+  const scheduledDays = [...new Set(courseSlots.map((s) => s.day))];
 
   return (
     <div className="page-container">
       <div className="page-header">
         <div>
           <h1 className="page-title"><CheckSquare size={24} /> Mark Attendance</h1>
-          <p className="page-subtitle">Record student attendance for a class session</p>
+          <p className="page-subtitle">Record student attendance for a scheduled class or booked extra session</p>
         </div>
       </div>
 
@@ -145,40 +205,82 @@ export default function AttendanceMark() {
               <select
                 className="form-control"
                 value={selectedCourseId}
-                onChange={(e) => setSelectedCourseId(e.target.value)}
+                onChange={(e) => { setSelectedCourseId(e.target.value); setError(''); }}
               >
                 <option value="">— Select Course —</option>
                 {courses.map((c) => (
                   <option key={c._id} value={c._id}>{c.code} — {c.name}</option>
                 ))}
               </select>
+              {scheduledDays.length > 0 && (
+                <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '0.35rem', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
+                  <Calendar size={13} /> Scheduled on: <strong>{scheduledDays.join(', ')}</strong>
+                </div>
+              )}
             </div>
+
             <div className="form-group">
-              <label className="form-label">Timetable Slot</label>
+              <label className="form-label">Session Type</label>
               <select
                 className="form-control"
-                value={selectedSlotId}
-                onChange={(e) => setSelectedSlotId(e.target.value)}
+                value={sessionType}
+                onChange={(e) => { setSessionType(e.target.value); setError(''); }}
               >
-                <option value="">— Select Timetable Slot —</option>
-                {courseSlots.map((slot) => (
-                  <option key={slot._id} value={slot._id}>
-                    {slot.day} · {slot.startTime} - {slot.endTime} (Room {slot.classroom?.roomNumber || 'TBA'})
-                  </option>
-                ))}
+                <option value="regular">Scheduled Class (Timetable)</option>
+                <option value="extra">Extra Session (Room Booking)</option>
               </select>
             </div>
           </div>
 
-          <div className="form-group" style={{ maxWidth: 260 }}>
-            <label className="form-label">Session Date</label>
-            <input
-              type="date"
-              className="form-control"
-              value={date}
-              max={new Date().toISOString().slice(0, 10)}
-              onChange={(e) => setDate(e.target.value)}
-            />
+          <div className="form-row">
+            {sessionType === 'regular' ? (
+              <div className="form-group">
+                <label className="form-label">Timetable Slot</label>
+                <select
+                  className="form-control"
+                  value={selectedSlotId}
+                  onChange={(e) => { setSelectedSlotId(e.target.value); setError(''); }}
+                >
+                  <option value="">— Select Timetable Slot —</option>
+                  {courseSlots.map((slot) => (
+                    <option key={slot._id} value={slot._id}>
+                      {slot.day} · {slot.startTime} - {slot.endTime} (Room {slot.classroom?.roomNumber || 'TBA'})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ) : (
+              <div className="form-group">
+                <label className="form-label">Extra Session Booking</label>
+                <select
+                  className="form-control"
+                  value={selectedBookingId}
+                  onChange={(e) => { setSelectedBookingId(e.target.value); setError(''); }}
+                >
+                  <option value="">— Select Extra Session Booking —</option>
+                  {courseBookings.map((b) => (
+                    <option key={b._id} value={b._id}>
+                      {new Date(b.date).toISOString().slice(0, 10)} · {b.startTime} - {b.endTime} (Room {b.classroom?.roomNumber || 'TBA'})
+                    </option>
+                  ))}
+                </select>
+                {courseBookings.length === 0 && (
+                  <span className="form-error">No extra classroom bookings found for this course. Book one under Room Booking first.</span>
+                )}
+              </div>
+            )}
+
+            <div className="form-group">
+              <label className="form-label">Session Date ({selectedWeekday || '—'})</label>
+              <input
+                type="date"
+                className={`form-control${dateValidationError ? ' is-invalid' : ''}`}
+                value={date}
+                max={todayStr}
+                onChange={(e) => { setDate(e.target.value); setError(''); }}
+              />
+              {dateValidationError && <span className="form-error">{dateValidationError}</span>}
+            </div>
           </div>
 
           {students.length === 0 ? (
@@ -204,6 +306,7 @@ export default function AttendanceMark() {
                   <thead>
                     <tr>
                       <th>#</th>
+                      <th>Roll Number</th>
                       <th>Student Name</th>
                       <th>Email</th>
                       <th>Status</th>
@@ -216,6 +319,7 @@ export default function AttendanceMark() {
                       return (
                         <tr key={sid}>
                           <td>{idx + 1}</td>
+                          <td>{s.rollNumber || '—'}</td>
                           <td><strong>{s.name || 'Student'}</strong></td>
                           <td>{s.email || '—'}</td>
                           <td>
@@ -243,7 +347,7 @@ export default function AttendanceMark() {
                 </table>
               </div>
 
-              <button type="submit" className="btn btn-primary" disabled={submitting}>
+              <button type="submit" className="btn btn-primary" disabled={submitting || Boolean(dateValidationError)}>
                 {submitting ? 'Submitting...' : 'Submit Attendance'}
               </button>
             </>

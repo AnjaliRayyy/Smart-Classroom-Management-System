@@ -17,7 +17,8 @@ router.post(
   '/',
   authorize('teacher'),
   [
-    body('timetableSlotId').isMongoId().withMessage('Valid timetableSlotId is required'),
+    body('timetableSlotId').optional({ values: 'falsy' }).isMongoId().withMessage('Valid timetableSlotId is required'),
+    body('bookingId').optional({ values: 'falsy' }).isMongoId().withMessage('Valid bookingId is required'),
     body('sessionDate').isISO8601().withMessage('Valid sessionDate (YYYY-MM-DD) is required'),
     body('records').isArray({ min: 1 }).withMessage('Attendance records array is required'),
     body('records.*.student').isMongoId().withMessage('Valid student ID is required in records'),
