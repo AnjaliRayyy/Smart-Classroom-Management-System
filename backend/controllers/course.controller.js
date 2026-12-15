@@ -32,11 +32,11 @@ const getCourses = async (req, res, next) => {
     if (req.user.role === 'admin') {
       courses = await Course.find()
         .populate('teacher', 'name email')
-        .populate('students', 'name email')
+        .populate('students', 'name email rollNumber')
         .sort({ code: 1 });
     } else if (req.user.role === 'teacher') {
       courses = await Course.find({ teacher: req.user._id })
-        .populate('students', 'name email')
+        .populate('students', 'name email rollNumber')
         .sort({ code: 1 });
     } else {
       // Student: only enrolled courses
@@ -56,7 +56,7 @@ const getCourse = async (req, res, next) => {
   try {
     const course = await Course.findById(req.params.id)
       .populate('teacher', 'name email')
-      .populate('students', 'name email');
+      .populate('students', 'name email rollNumber');
 
     if (!course) {
       return res.status(404).json({ success: false, message: 'Course not found.', data: null });
