@@ -108,6 +108,7 @@ export default function App() {
                     <Route path="courses" element={<CourseManagement />} />
                     <Route path="classrooms" element={<ClassroomManagement />} />
                     <Route path="timetable" element={<TimetableManagement />} />
+                    <Route path="attendance" element={<AttendanceView />} />
                     <Route path="profile" element={<Profile />} />
                     <Route path="*" element={<Navigate to="/admin" replace />} />
                   </Routes>

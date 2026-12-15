@@ -27,6 +27,7 @@ const NAV_LINKS = {
     { to: '/admin/courses', label: 'Courses', icon: <BookOpen size={18} /> },
     { to: '/admin/classrooms', label: 'Classrooms', icon: <Building2 size={18} /> },
     { to: '/admin/timetable', label: 'Timetable', icon: <Calendar size={18} /> },
+    { to: '/admin/attendance', label: 'Attendance Reports', icon: <BarChart3 size={18} /> },
     { to: '/admin/profile', label: 'Profile', icon: <User size={18} /> },
   ],
   teacher: [
